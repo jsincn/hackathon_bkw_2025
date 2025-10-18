@@ -3,6 +3,8 @@ import streamlit as st
 import json
 from pathlib import Path
 
+from ui_functions import display_progressbar
+
 # Simple styling placeholder (avoid dependency on ui_functions for this isolated page build feature)
 try:
     from ui_functions import styling
@@ -12,6 +14,9 @@ except ImportError:
 
 st.set_page_config(page_title="Report Builder", layout="wide")
 styling()
+
+my_bar = st.empty()
+
 
 TEMPLATE_PATH = Path("templates/report_template.json")
 
@@ -301,3 +306,7 @@ with col_clear:
         st.session_state.pending_index = 0
         reset_to_title_stage()
         st.success("Report cleared.")
+
+# Progressbar
+with my_bar:
+    display_progressbar()
