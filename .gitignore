@@ -1,0 +1,5 @@
+# Ignore everything in data/ directory
+data/*
+
+# But keep DUMP DATA HERE.md
+!data/DUMP\ DATA\ HERE.md
