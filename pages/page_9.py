@@ -1,4 +1,5 @@
 import requests
+import os
 import streamlit as st
 import json
 from pathlib import Path
@@ -48,21 +49,80 @@ def load_sections():
     walk(data.get("sections", []), 0, [])
     return flat
 
-def rephrase_with_ollama(markdown_text: str, model: str = "llama3.2:1b") -> str:
-    """Call local Ollama server to rephrase bullet points into cohesive paragraphs.
-    Requires Ollama running locally: 'ollama serve'."""
+def rephrase_with_ollama(markdown_text: str, rephrase_with_data: str = "") -> str:
+    """Rephrase using OpenAI ChatGPT API (if key available) else return error guidance.
+
+    Keeps existing signature for UI compatibility. Expects OPENAI_KEY in environment.
+    """
+    api_key = os.getenv("OPENAI_KEY")
+    if not api_key:
+        return "ERROR: Missing OPENAI_API_KEY environment variable. Set it to use ChatGPT rephrasing."
+
+    # Lazy import (so app still loads without dependency in other flows)
     try:
-        prompt = (f"Rephrase the following bullet points into a cohesive paragraph, maintaining the meaning and key points. Use proper grammar and flow. Do not add further headings or add new information:\n\n{markdown_text}")
-        resp = requests.post(
-            "http://localhost:11434/api/generate",
-            json={"model": model, "prompt": prompt, "stream": False},
-            timeout=60,
+        from openai import OpenAI
+    except Exception as e:  # pragma: no cover
+        return f"ERROR: OpenAI library not available ({e}). Run 'pip install openai'."
+
+    # Build table snippet (safe / truncated)
+    table_md = ""
+    if "roomlist" in st.session_state and st.session_state["roomlist"] is not None:
+        try:
+            df = st.session_state["roomlist"]
+            df_lim = df.iloc[:25, :10]
+            table_md = df_lim.to_markdown(index=False)
+            if len(df) > 25:
+                table_md += "\n... (truncated)"
+        except Exception:
+            table_md = ""
+
+    context_note = f"Context focus: {rephrase_with_data}." if rephrase_with_data and rephrase_with_data != "-" else ""
+
+    system_msg = (
+        "You are a professional technical writer. Produce exactly one cohesive paragraph from the provided material. "
+        "Keep original language (German stays German). Integrate provided bullet points and any tabular data naturally. "
+        "Include the heading at the top if the user content begins with a code/title pattern (e.g., 'A.2.4 KG 224 – Wärmeversorgung'). "
+        "Do not output bullet symbols; do not invent facts."
+    )
+
+    # Few-shot example to steer formatting (German technical style)
+    example_heading = "A.2.4\tKG 224 – Wärmeversorgung"
+    example_input_bullets = (
+        "- Grundlastabdeckung des Wärmebedarfs mittels der thermischen Nutzung des am Gebäudestandort anliegenden Grundwassers durch eine Brunnenwasseranlage in Verbindung mit einer Wärmepumpenanlage\n"
+        "- Spitzenlastabdeckung des Wärmebedarfs mit einem Anschluss an das Fernwärmenetz\n"
+        "- Fernwärme Übergabestation mit Auslegung 70-85/50 °C primär, 70/45 °C sekundär"
+    )
+    example_assistant_paragraph = (
+        "A.2.4 KG 224 – Wärmeversorgung Die Wärmeversorgung des Neubaus erfolgt grundlastseitig über die thermische Nutzung des am Standort anliegenden Grundwassers mittels einer Brunnenwasseranlage in Verbindung mit einer Wärmepumpenanlage. Zur Abdeckung der Spitzenlast wird ergänzend ein Anschluss an das Fernwärmenetz vorgesehen. Die Übergabestation wird als indirekter Anschluss mit Rücklauftemperaturbegrenzung auf 50 °C primär ausgeführt; dabei sind für die Bemessung der Wärmeübertrager Auslegungstemperaturen von gleitend 70–85/50 °C auf der Primärseite sowie 70/45 °C auf der Sekundärseite zu berücksichtigen."
+    )
+
+    user_parts = [context_note, "Key points:", markdown_text.strip()]
+    if table_md:
+        user_parts.append("Table snippet (markdown):\n" + table_md)
+    user_content = "\n".join([p for p in user_parts if p])
+
+    try:
+        client = OpenAI(api_key=api_key)
+        completion = client.chat.completions.create(
+            model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+            messages=[
+                {"role": "system", "content": system_msg},
+                {"role": "user", "content": f"Beispiel (Heading + Bulletpunkte):\n{example_heading}\n{example_input_bullets}"},
+                {"role": "assistant", "content": example_assistant_paragraph},
+                {"role": "user", "content": user_content},
+            ],
+            temperature=0.3,
+            max_tokens=400,
         )
-        resp.raise_for_status()
-        data = resp.json()
-        return data.get("response", "")
-    except Exception as e:
-        return f"ERROR: {e}"  # surface error inline
+        try:
+            content = completion.choices[0].message.content if completion and completion.choices else ""
+        except Exception:
+            content = ""
+        if content:
+            return content.strip()
+        return "ERROR: Empty completion response"
+    except Exception as e:  # broad catch to surface meaningful info to user
+        return f"ERROR: {e}"  # You may add logging here
 
 # ----- Session State Initialization -----
 if "all_sections" not in st.session_state:
@@ -192,7 +252,7 @@ with col_left:
             selected_section = next(s for s in remaining if indent_label(s) == selected)
             # Prepopulate only the raw template title to avoid duplicate code in final heading
             custom_title = st.text_input("Title", value=selected_section['title'])
-            if st.button("Next: Add Key Points"):
+            if st.button("Add Key Points", icon=":material/note_add:"):
                 # build editable selected with user custom title
                 selected_section = {"id": selected_section["id"], "order": selected_section.get("order"), "code": selected_section["code"], "title": custom_title, "depth": selected_section["depth"]}
                 begin_pending_chain(selected_section)
@@ -208,27 +268,31 @@ with col_left:
             st.markdown(f"{hashes} {sec['code']} {clean_title}")
             st.write("Enter key points (Markdown supported). For bullet points, start lines with '- ' or '* '.")
             points = st.text_area("Key Points", height=200, placeholder="- First point\n- Second point\n**Bold** items, links, etc.")
-            c1, c2 = st.columns(2)
-            with c1:
-                if st.button("Add Section To Report"):
-                    if points.strip():
-                        submit_paragraph(points)
+            col_left, col_right = st.columns([1,1])
+            with col_left:
+                save_clicked = st.button("Save", key=f"save_continue_{sec['id']}", icon=":material/save:")
+                back_clicked = st.button("Back", key="btn_back_section")
+            with col_right:
+                rephrase_with_data = st.selectbox("Rephrase With", ["-", "Cost Estimation", "Heating Estimation", "HVAC Estimation", "Room Data", "Cooling Estimation"], key=f"select_model_pending_{sec['id']}")
+                rephrase_clicked = st.button("Rephrase", key=f"rephrase_pending_{sec['id']}", icon=":material/auto_fix_high:")
+            if save_clicked:
+                if points.strip():
+                    submit_paragraph(points)
+                else:
+                    st.warning("Please enter some content before adding.")
+            if rephrase_clicked:
+                if points.strip():
+                    rephrased = rephrase_with_ollama(f"{hashes} {sec['code']} {clean_title}\n\n{points}", rephrase_with_data)
+                    if rephrased.startswith("ERROR:"):
+                        st.error(rephrased)
                     else:
-                        st.warning("Please enter some content before adding.")
-                if st.button("Rephrase with AI"):
-                    if points.strip():
-                        rephrased = rephrase_with_ollama(f"{hashes} {sec['code']} {clean_title}\n\n{points}")
-                        if rephrased.startswith("ERROR:"):
-                            st.error(rephrased)
-                        else:
-                            submit_paragraph(rephrased)
-                            st.success("Rephrasing complete. Review and add to report.")
-                            st.rerun()
-                    else:
-                        st.warning("Please enter some content to rephrase.")
-            with c2:
-                if st.button("Back"):
-                    reset_to_title_stage()
+                        submit_paragraph(rephrased)
+                        st.success("Rephrasing complete. Section added.")
+                        st.rerun()
+                else:
+                    st.warning("Please enter some content to rephrase.")
+            if back_clicked:
+                reset_to_title_stage()
     elif st.session_state.stage == "pending_edit":
         chain = st.session_state.pending_sections
         idx = st.session_state.pending_index
@@ -242,24 +306,27 @@ with col_left:
             new_title = st.text_input("Title", value=sec['title'], key=f"pending_title_{sec['id']}")
             sec['title'] = new_title
             points = st.text_area("Key Points (optional)", height=150, key=f"pending_points_{sec['id']}")
-            c1, c2 = st.columns(2)
-            with c1:
-                if st.button("Save & Continue", key=f"save_continue_{sec['id']}"):
-                    finalize_current_pending(points)
-                if st.button("Rephrase with AI"):
-                    if points.strip():
-                        rephrased = rephrase_with_ollama(f"{hashes} {sec['code']} {new_title}\n\n{points}")
-                        if rephrased.startswith("ERROR:"):
-                            st.error(rephrased)
-                        else:
-                            # In pending_edit stage we must finalize current pending section, not submit_paragraph
-                            finalize_current_pending(rephrased)
-                            st.success("Rephrasing complete. Section saved.")
+            col_a, col_b = st.columns([1,1])
+            with col_a:
+                save_clicked = st.button("Save", key=f"save_continue_{sec['id']}", icon=":material/save:")
+                skip_clicked = st.button("Skip", key="btn_back_section", icon=":material/skip_next:")
+            with col_b:
+                rephrase_with_data = st.selectbox("Rephrase With", ["-", "Cost Estimation", "Heating Estimation", "HVAC Estimation", "Room Data", "Cooling Estimation"], key=f"select_model_pending_{sec['id']}")
+                rephrase_clicked = st.button("Rephrase", key=f"rephrase_pending_{sec['id']}", icon=":material/auto_fix_high:")
+            if save_clicked:
+                finalize_current_pending(points)
+            if rephrase_clicked:
+                if points.strip():
+                    rephrased = rephrase_with_ollama(f"{hashes} {sec['code']} {new_title}\n\n{points}", rephrase_with_data)
+                    if rephrased.startswith("ERROR:"):
+                        st.error(rephrased)
                     else:
-                        st.warning("Please enter some content to rephrase.")
-            with c2:
-                if st.button("Skip (No Text)", key=f"skip_{sec['id']}"):
-                    finalize_current_pending("")
+                        finalize_current_pending(rephrased)
+                        st.success("Rephrasing complete. Section saved.")
+                else:
+                    st.warning("Please enter some content to rephrase.")
+            if skip_clicked:
+                finalize_current_pending("")
         else:
             st.success("All pending sections processed.")
 
