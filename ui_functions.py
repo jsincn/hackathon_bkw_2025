@@ -103,11 +103,16 @@ def display_message():
     st.markdown(chat_messages[st.session_state['current_step']])
 
 def generateTemplateButton():
-    st.subheader("Report Generation")
-    if st.button("📘 Generate Report", use_container_width=True):
+    if st.button("Export Report", use_container_width=True):
         st.success("Report generation started...")
-    st.markdown('</div>', unsafe_allow_html=True)
-    if st.button("Next", use_container_width=True):
-        st.success("Next")
+    if (st.session_state['current_step'] < st.session_state['number_of_all_steps']):
+        if st.button("Next", use_container_width=True):
+            st.session_state['current_step'] += 1
+            st.switch_page(f"pages/page_{st.session_state['current_step']}.py")
+    if (st.session_state['current_step'] > 0):
+        if st.button("Back", use_container_width=True):
+            st.session_state['current_step'] -= 1
+            st.switch_page(f"pages/page_{st.session_state['current_step']}.py")
+
     
 
