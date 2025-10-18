@@ -46,20 +46,20 @@ measures = {
     "Umluftheizgeräte": "stk"
 }
 
-def estimate_raumheizkosten(room_data: pd.DataFrame) -> pd.DataFrame:
+def estimate_raumheizkosten(room_data: pd.DataFrame, type_to_device_dict : dict) -> pd.DataFrame:
     """
     Estimate Raumheizkosten (space heating costs) based on room data.
     
     Parameters:
     room_data (pd.DataFrame): DataFrame containing room data with necessary columns.
-    
+    type_to_device_dict (dict): Mapping of room type numbers to heating device types.
     Returns:
     pd.DataFrame: DataFrame with estimated Raumheizkosten added.
     double: total costs
     """
 
     heat_df = room_data[['Room Type Number','Fläche']].copy()
-    heat_df["Raumheizung"] = heat_df['Room Type Number'].map(type_to_device)
+    heat_df["Raumheizung"] = heat_df['Room Type Number'].map(type_to_device_dict)
     heat_df['Masseinheit'] = heat_df["Raumheizung"].map(measures)
     #   Calculate total quantities and costs per heating type, for each heating type, consider its measure
     calc_over_heat_types = heat_df.groupby(['Raumheizung', "Masseinheit"]).apply(
