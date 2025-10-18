@@ -98,7 +98,10 @@ def display_message():
         "📂 Please upload your room documents on the right.",
         "🧮 I will estimate room values and calculate costs for you.",
         "📊 When ready, click 'Generate Report' below.",
-        "📊 When ready, click 'Generate Report' below."
+        "📊 When ready, click 'Generate Report' below.",
+        "📊 When ready, click 'Generate Report' below.",
+        "📊 When ready, click 'Generate Report' below.",
+        "🧮 We calculated the Heatingcost for you."
     ]
     st.markdown(chat_messages[st.session_state['current_step']])
 
