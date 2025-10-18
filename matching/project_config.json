@@ -1,0 +1,37 @@
+{
+  "project_info": {
+    "name": "Default Project",
+    "building_type": "office_lab",
+    "language": "auto_detect",
+    "description": "Default configuration for room matching"
+  },
+  "matching": {
+    "confidence_thresholds": {
+      "high": 0.9,
+      "medium": 0.7,
+      "low": 0.5,
+      "min_acceptable": 0.3
+    },
+    "enable_llm_fallback": true
+  },
+  "custom_rules": {
+    "exact_matches": {
+      "redundant it": {
+        "replacement": "26",
+        "confidence": 0.95
+      },
+      "fernwärme übergabe": {
+        "replacement": "24",
+        "confidence": 0.95
+      }
+    },
+    "pattern_matches": {},
+    "bucket_overrides": {}
+  },
+  "output": {
+    "include_confidence": true,
+    "include_suggestions": true,
+    "mark_review_needed": true,
+    "confidence_threshold_for_review": 0.7
+  }
+}
