@@ -94,8 +94,9 @@ def display_progressbar():
 
 def display_message():
     chat_messages = [
-        "👋 Welcome to the Estimation Assistant!\n We will start the process with uploading the data about the rooms of the project.",
-        "📂 Please upload your room documents on the right.",
+        "",
+        ":material/emoji_people: Welcome to the Estimation Assistant!\n\n We will start the process by uploading the roomdata.",
+        ":material/folder: Please upload your room documents on the right.",
         "🧮 I will estimate room values and calculate costs for you.",
         "📊 When ready, click 'Generate Report' below.",
         "📊 When ready, click 'Generate Report' below.",
@@ -108,10 +109,12 @@ def display_message():
 def generateTemplateButton():
     if st.button("Export Report", use_container_width=True):
         st.success("Report generation started...")
+def generateNextButton():
     if (st.session_state['current_step'] < st.session_state['number_of_all_steps']):
         if st.button("Next", use_container_width=True):
             st.session_state['current_step'] += 1
             st.switch_page(f"pages/page_{st.session_state['current_step']}.py")
+def generateBackButton():
     if (st.session_state['current_step'] > 0):
         if st.button("Back", use_container_width=True):
             st.session_state['current_step'] -= 1
