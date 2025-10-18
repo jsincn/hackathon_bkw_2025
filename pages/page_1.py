@@ -3,7 +3,7 @@ from pathlib import Path
 from io import StringIO
 import pandas as pd
 import os
-from ui_functions import styling, process_file, display_progressbar,display_message, generateTemplateButton
+from ui_functions import styling, process_file, display_progressbar,display_message, generateTemplateButton, generateBackButton, generateNextButton
 
 # --- PAGE CONFIG ---
 st.set_page_config(page_title="Plan Smart", layout="wide")
@@ -19,15 +19,14 @@ print(f"pages/page_{st.session_state['current_step']}.py")
 
 # LEFT: CHAT / INSTRUCTIONS BOX
 with top_col1:
-    st.subheader("Instructions")
     display_message()
     
     st.markdown('</div>', unsafe_allow_html=True)
 
 # RIGHT: FILE UPLOAD + ICON OVERVIEW
 with top_col2:
-    st.subheader("Upload Documents")
-    uploaded_roomlist = st.file_uploader("Upload roomlist", accept_multiple_files=False)
+    st.subheader("Upload Roomdata")
+    uploaded_roomlist = st.file_uploader(" ", accept_multiple_files=False)
     uploaded = process_file(uploaded_roomlist)
     print(f"pages/page_{st.session_state['current_step']}.py - before uploaded")
     if uploaded:
@@ -38,10 +37,6 @@ with top_col2:
 # --- LOWER SECTION: RESULTS + REPORT BUTTON ---
 bottom_col1, bottom_col2 = st.columns([8,2])
 
-
-
-with bottom_col2:
-    generateTemplateButton()
 
 # Progressbar
 with my_bar:
