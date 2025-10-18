@@ -30,7 +30,8 @@ with top_col2:
     uploaded = process_file(uploaded_roomlist)
 
     if uploaded:
-        st.switch_page("pages/page_2.py")
+        st.session_state['current_step'] -= 1
+        st.switch_page(f"pages/page_{st.session_state['current_step']}.py")
 
 # --- LOWER SECTION: RESULTS + REPORT BUTTON ---
 bottom_col1, bottom_col2 = st.columns([8,2])
