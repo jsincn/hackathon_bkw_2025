@@ -3,3 +3,4 @@ data/*
 
 # But keep DUMP DATA HERE.md
 !data/DUMP\ DATA\ HERE.md
+!data/artificial_test_data
