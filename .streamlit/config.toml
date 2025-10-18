@@ -1,0 +1,23 @@
+[server]
+enableStaticServing = true
+
+[[theme.fontFaces]]
+family="ArchivoNarrow"
+url="app/static/ArchivoNarrow-Italic.ttf"
+style="italic"
+[[theme.fontFaces]]
+family="ArchivoNarrow"
+url="app/static/ArchivoNarrow-Bold.ttf"
+style="bold"
+[[theme.fontFaces]]
+family="nArchivoNarrow"
+url="app/static/ArchivoNarrow-Regular.ttf"
+style="normal"
+
+[theme]
+base="dark"
+primaryColor="#86edbdff"          # Spotify green
+backgroundColor="#fffffdff"       # Spotify dark background
+secondaryBackgroundColor="#f0f0ffff"
+textColor="#34322fff"
+font = "ArchivoNarrow"

@@ -1,19 +1,21 @@
 import streamlit as st
+from pathlib import Path
+from io import StringIO
+import pandas as pd
+import os
+from ui_functions import styling, process_file, display_progressbar,display_message
 
-st.title("Hello Streamlit!")
+# --- PAGE CONFIG ---
+st.set_page_config(page_title="Plan Smart", layout="wide")
 
-st.write("Welcome to your basic Streamlit app.")
+styling()
 
-# Add some interactive elements
-name = st.text_input("Enter your name:")
-if name:
-    st.write(f"Hello, {name}!")
+# --- PROGRESS BAR WITH STEPS ---
 
-# Add a slider
-age = st.slider("Select your age:", 0, 100, 25)
-st.write(f"You are {age} years old.")
+if 'current_step' not in st.session_state:
+    st.session_state['current_step'] = 0
+if 'number_of_all_steps' not in st.session_state:
+    st.session_state['number_of_all_steps'] = 5
 
-# Add a button
-if st.button("Click me!"):
-    st.balloons()
-    st.success("Button clicked!")
+    st.switch_page("pages/page_1.py")
+
