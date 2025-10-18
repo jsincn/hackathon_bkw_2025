@@ -3,4 +3,21 @@ data/*
 
 # But keep DUMP DATA HERE.md
 !data/DUMP\ DATA\ HERE.md
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.so
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
 !data/artificial_test_data

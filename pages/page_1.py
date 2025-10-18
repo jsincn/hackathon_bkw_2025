@@ -15,6 +15,8 @@ my_bar = st.empty()
 # --- MAIN LAYOUT ---
 top_col1, top_col2 = st.columns([3, 7])
 
+print(f"pages/page_{st.session_state['current_step']}.py")
+
 # LEFT: CHAT / INSTRUCTIONS BOX
 with top_col1:
     st.subheader("Instructions")
@@ -26,11 +28,12 @@ with top_col1:
 with top_col2:
     st.subheader("Upload Documents")
     uploaded_roomlist = st.file_uploader("Upload roomlist", accept_multiple_files=False)
-    print(uploaded_roomlist)
     uploaded = process_file(uploaded_roomlist)
-
+    print(f"pages/page_{st.session_state['current_step']}.py - before uploaded")
     if uploaded:
-        st.switch_page("pages/page_2.py")
+        st.session_state['current_step'] += 1
+        print(f"pages/page_{st.session_state['current_step']}.py")
+        st.switch_page(f"pages/page_{st.session_state['current_step']}.py")
 
 # --- LOWER SECTION: RESULTS + REPORT BUTTON ---
 bottom_col1, bottom_col2 = st.columns([8,2])

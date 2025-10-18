@@ -31,7 +31,9 @@ with top_col2:
     uploaded_roomtype = st.file_uploader("Upload roomtype", accept_multiple_files=False)
     uploaded = process_file(uploaded_roomtype)
     if uploaded:
-        st.switch_page("pages/page_3.py")
+        st.session_state['current_step'] += 1
+        st.switch_page(f"pages/page_{st.session_state['current_step']}.py")
+
 
 # Progressbar
 with my_bar:
