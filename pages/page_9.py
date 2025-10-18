@@ -17,7 +17,6 @@ except ImportError:
     def styling():
         st.markdown("<style>.report-entry{border:1px solid #444;padding:0.75rem;border-radius:6px;margin-bottom:0.75rem;background:#1e1e1e;} .report-code{font-weight:600;color:#ffcc66;} textarea{font-family:monospace;}</style>", unsafe_allow_html=True)
 
-st.set_page_config(page_title="Report Builder", layout="wide")
 styling()
 
 my_bar = st.empty()
@@ -202,19 +201,19 @@ def finalize_current_pending(points_text):
         st.session_state.pending_index = 0
     st.rerun()
 
-st.title("Report Builder")
-st.caption("Add sections one by one. Use the previously generated data.")
+st.title("Erstellung des Reports")
+st.caption("Füge Paragraphen nacheinander hinzu. Dies unter Nutzung der vorher generierten Daten.")
 
 col_left, col_right = st.columns([6,4])
 
 def reset_to_title_stage():
-    st.session_state.stage = "title"
+    st.session_state.stage = "Titel"
     st.session_state.current_section = None
     st.rerun()
 
 def submit_title(section_dict):
     st.session_state.current_section = section_dict
-    st.session_state.stage = "paragraph"
+    st.session_state.stage = "Paragraph"
     st.rerun()
 
 def submit_paragraph(points_text):
@@ -237,49 +236,49 @@ def submit_paragraph(points_text):
     reset_to_title_stage()
 
 with col_left:
-    st.subheader("Add Section")
+    st.subheader("Paragraph hinzufügen")
     if st.session_state.stage == "title":
         # derive remaining from all_sections minus used_ids
         remaining = [s for s in st.session_state.all_sections if s["id"] not in st.session_state.used_ids]
         if not remaining:
-            st.success("All template sections added.")
+            st.success("Alle Template-Kapitel wurden hinzugefügt.")
         else:
             # Provide selectbox to pick next section
             def indent_label(sec):
                 return f"{'  ' * sec['depth']}{sec['code']} {sec['title']}"
             options = [indent_label(s) for s in remaining]
-            selected = st.selectbox("Choose template section", options, index=0)
+            selected = st.selectbox("Wählen Sie ein Kapitel aus dem Template", options, index=0)
             selected_section = next(s for s in remaining if indent_label(s) == selected)
             # Prepopulate only the raw template title to avoid duplicate code in final heading
-            custom_title = st.text_input("Title", value=selected_section['title'])
-            if st.button("Add Key Points", icon=":material/note_add:"):
+            custom_title = st.text_input("Titel", value=selected_section['title'])
+            if st.button("Key Points", icon=":material/note_add:"):
                 # build editable selected with user custom title
                 selected_section = {"id": selected_section["id"], "order": selected_section.get("order"), "code": selected_section["code"], "title": custom_title, "depth": selected_section["depth"]}
                 begin_pending_chain(selected_section)
     elif st.session_state.stage == "paragraph":
         sec = st.session_state.current_section
         if sec is None:
-            st.warning("No section selected. Returning to selection stage.")
+            st.warning("Es wurde kein Paragraph ausgewählt.")
             reset_to_title_stage()
         else:
             heading_level = min(sec['depth'] + 2, 6)
             hashes = "#" * heading_level
             clean_title = sec['title'].lstrip()
             st.markdown(f"{hashes} {sec['code']} {clean_title}")
-            st.write("Enter key points (Markdown supported). For bullet points, start lines with '- ' or '* '.")
+            st.write("Geben Sie die wichtigsten Punkte des Kapitels ein (Markdown unterstützt). Für Stichpunkte, beginnen Sie die Zeile mit '- ' oder '* '.")
             points = st.text_area("Key Points", height=200, placeholder="- First point\n- Second point\n**Bold** items, links, etc.")
             col_left, col_right = st.columns([1,1])
             with col_left:
-                save_clicked = st.button("Save", key=f"save_continue_{sec['id']}", icon=":material/save:")
-                back_clicked = st.button("Back", key="btn_back_section")
+                save_clicked = st.button("Speichern", key=f"save_continue_{sec['id']}", icon=":material/save:")
+                back_clicked = st.button("Zurück", key="btn_back_section")
             with col_right:
-                rephrase_with_data = st.selectbox("Rephrase With", ["-", "Cost Estimation", "Heating Estimation", "HVAC Estimation", "Room Data", "Cooling Estimation"], key=f"select_model_pending_{sec['id']}")
-                rephrase_clicked = st.button("Rephrase", key=f"rephrase_pending_{sec['id']}", icon=":material/auto_fix_high:")
+                rephrase_with_data = st.selectbox("Ausformulieren mit Input aus", ["-", "Kostenschätzung", "Heizungsschätzung", "HLK-Schätzung", "Raumdaten", "Kühlungsschätzung"], key=f"select_model_pending_{sec['id']}")
+                rephrase_clicked = st.button("Ausformulieren", key=f"rephrase_pending_{sec['id']}", icon=":material/auto_fix_high:")
             if save_clicked:
                 if points.strip():
                     submit_paragraph(points)
                 else:
-                    st.warning("Please enter some content before adding.")
+                    st.warning("Bitte fügen sie erst den Inhalt hinzu.")
             if rephrase_clicked:
                 if points.strip():
                     rephrased = rephrase_with_ollama(f"{hashes} {sec['code']} {clean_title}\n\n{points}", rephrase_with_data)
@@ -287,10 +286,10 @@ with col_left:
                         st.error(rephrased)
                     else:
                         submit_paragraph(rephrased)
-                        st.success("Rephrasing complete. Section added.")
+                        st.success("Ausformulierung fertigestellt. Der Paragraph wurder hinzugefügt.")
                         st.rerun()
                 else:
-                    st.warning("Please enter some content to rephrase.")
+                    st.warning("Bitte fügen sie einen Inhalt hinzu.")
             if back_clicked:
                 reset_to_title_stage()
     elif st.session_state.stage == "pending_edit":

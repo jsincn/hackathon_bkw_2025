@@ -4,8 +4,6 @@ from io import BytesIO
 from matching.matching_helper import perform_matching
 from ui_functions import styling, display_progressbar
 
-# --- PAGE CONFIG ---
-st.set_page_config(page_title="Plan Smart - Matching Results", layout="wide")
 styling()
 
 # --- PROGRESS BAR ---
@@ -13,9 +11,9 @@ my_bar = st.empty()
 
 # Check if matching has been done
 if 'matched_results' not in st.session_state:
-    st.error("⚠️ No matching results found. Please complete the matching process first.")
-    if st.button("← Go Back"):
-        st.switch_page("pages/page_upload2.py")
+    st.error("⚠️ Keine Zurordnung möglich. Bitte gehen Sie zurück und versuchen es erneut.")
+    if st.button("← Zurück"):
+        st.switch_page("pages/page_2.py")
     st.stop()
 
 # Get matched results
@@ -59,7 +57,7 @@ if number_col and desc_col:
 
     matched_df['Matched Room Type Display'] = matched_df['Matched Room Type'].apply(format_room_type)
 else:
-    st.error("Could not find Number or Description columns in roomtype data!")
+    st.error("Bitte gehen Sie zurück und versuchen es erneut.")
     matched_df['Matched Room Type Display'] = matched_df['Matched Room Type']
 
 # --- FILTER OPTIONS ---
@@ -81,7 +79,7 @@ elif filter_option == "Needs Review":
 elif filter_option == "High Confidence":
     filtered_df = filtered_df[filtered_df['Confidence'] >= 0.9]
 
-st.markdown(f"**Showing {len(filtered_df)} of {len(matched_df)} rooms**")
+st.markdown(f"**{len(filtered_df)} von {len(matched_df)} Räumen werden Ihnen angezeigt**")
 
 # --- EDITABLE RESULTS TABLE ---
 # Get available room types for dropdown
@@ -143,7 +141,7 @@ if len(filtered_df) > 0:
     )
 
     # Update session state with edited data
-    if st.button("💾 Save Changes", type="primary"):
+    if st.button("💾 Änderungen speichern", type="primary"):
         # Get the original indices from filtered_df
         original_indices = filtered_df['Original Index'].values
 
@@ -153,17 +151,17 @@ if len(filtered_df) > 0:
                 original_idx = original_indices[i]
                 st.session_state['matched_results'].loc[original_idx, 'Matched Room Type'] = row['Matched Room Type']
 
-        st.success("✅ Changes saved!")
+        st.success("✅ Änderungen gespeichert!")
         st.rerun()
 else:
-    st.info("No rooms match the current filters.")
+    st.info("Es entsprechen keinen Räumen dem aktuellen Filter.")
 
 st.markdown("---")
 
 # --- NAVIGATION ---
-if st.button("Next Step →", type="primary", use_container_width=True):
+if st.button("Weiter →", type="primary", use_container_width=True):
     st.session_state['current_step'] = st.session_state['current_step'] + 1
-    st.success("Moving to next step...")
+    st.success("Wir leiten Sie weiter zur nächsten Seite")
     # Navigate to next page when ready
     # st.switch_page("pages/page_valueestimation.py")
 

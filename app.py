@@ -6,7 +6,7 @@ import os
 from ui_functions import styling, process_file, display_progressbar,display_message
 
 # --- PAGE CONFIG ---
-st.set_page_config(page_title="Plan Smart", layout="wide")
+st.set_page_config(page_title="Gebäude Planung", layout="wide")
 
 styling()
 
