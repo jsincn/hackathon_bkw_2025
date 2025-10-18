@@ -15,7 +15,7 @@ styling()
 if 'current_step' not in st.session_state:
     st.session_state['current_step'] = 1
 if 'number_of_all_steps' not in st.session_state:
-    st.session_state['number_of_all_steps'] = 5
+    st.session_state['number_of_all_steps'] = 9
 
-    st.switch_page("pages/page_1.py")
+    st.switch_page("pages/page_8.py")
 

@@ -38,10 +38,6 @@ with top_col2:
 # --- LOWER SECTION: RESULTS + REPORT BUTTON ---
 bottom_col1, bottom_col2 = st.columns([8,2])
 
-with bottom_col1:
-    st.subheader("Results")
-    
-    result_box = st.empty()
 
 
 with bottom_col2:
