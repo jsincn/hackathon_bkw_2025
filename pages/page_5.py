@@ -19,12 +19,48 @@ if 'matched_results' not in st.session_state:
     st.stop()
 
 # Get matched results
-matched_df = st.session_state['matched_results']
+matched_df = st.session_state['matched_results'].copy()
 
 # Add 'Original Index' column if it doesn't exist
 if 'Original Index' not in matched_df.columns:
     matched_df['Original Index'] = matched_df.index
     st.session_state['matched_results'] = matched_df
+
+# Create a mapping dictionary from room type number to description
+roomtype_df = st.session_state['roomtype']
+
+# Try to find the correct column names
+number_col = None
+desc_col = None
+
+for col in roomtype_df.columns:
+    col_lower = col.lower()
+    if 'number' in col_lower or col == 'Number':
+        number_col = col
+    if 'description' in col_lower or 'desc' in col_lower or col == 'Description':
+        desc_col = col
+
+if number_col and desc_col:
+    # Convert Number column to string for consistent matching
+    roomtype_mapping = dict(zip(
+        roomtype_df[number_col].astype(str),
+        roomtype_df[desc_col].astype(str)
+    ))
+
+    # Create a display version of Matched Room Type with format "number - description"
+    def format_room_type(room_type_num):
+        if pd.isna(room_type_num) or room_type_num == '' or room_type_num == 'None':
+            return None
+        room_type_str = str(room_type_num).strip()
+        if room_type_str in roomtype_mapping:
+            result = f"{room_type_str} - {roomtype_mapping[room_type_str]}"
+            return result
+        return room_type_str
+
+    matched_df['Matched Room Type Display'] = matched_df['Matched Room Type'].apply(format_room_type)
+else:
+    st.error("Could not find Number or Description columns in roomtype data!")
+    matched_df['Matched Room Type Display'] = matched_df['Matched Room Type']
 
 # --- FILTER OPTIONS ---
 filter_option = st.selectbox(
@@ -70,12 +106,12 @@ filtered_df['Status'] = filtered_df['Confidence'].apply(get_confidence_status)
 # Display editable table
 if len(filtered_df) > 0:
     # Select columns to display
-    display_columns = ['Room Number', 'Room Description', 'Matched Room Type', 'Confidence', 'Status']
+    display_columns = ['Room Number', 'Room Description', 'Matched Room Type Display', 'Confidence', 'Status']
     display_columns = [col for col in display_columns if col in filtered_df.columns]
-    
+
     # Reset index for proper editing
     filtered_df_display = filtered_df[display_columns].reset_index(drop=True)
-    
+
     # Create editable dataframe
     edited_df = st.data_editor(
         filtered_df_display,
@@ -105,15 +141,18 @@ if len(filtered_df) > 0:
         height=400,
         key="data_editor"
     )
-    
+
     # Update session state with edited data
     if st.button("💾 Save Changes", type="primary"):
         # Get the original indices from filtered_df
         original_indices = filtered_df['Original Index'].values
-        
+
         # Update the matched_results in session state
-        st.session_state['matched_results']['Matched Room Type'] = edited_df['Matched Room Type'].copy()
-        
+        for i, row in edited_df.iterrows():
+            if i < len(original_indices):
+                original_idx = original_indices[i]
+                st.session_state['matched_results'].loc[original_idx, 'Matched Room Type'] = row['Matched Room Type']
+
         st.success("✅ Changes saved!")
         st.rerun()
 else:
