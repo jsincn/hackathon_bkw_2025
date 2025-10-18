@@ -1,0 +1,112 @@
+{
+  "sections": [
+    {
+      "code": "A.",
+      "title": "ERLÄUTERUNGSBERICHT",
+      "page": 5,
+      "children": [
+        {
+          "code": "A.1",
+          "title": "ALLGEMEINES",
+          "page": 6,
+          "children": [
+            { "code": "A.1.1", "title": "Aufgabenstellung", "page": 6 },
+            { "code": "A.1.2", "title": "Lage", "page": 7 },
+            { "code": "A.1.3", "title": "Gebäude", "page": 7 },
+            { "code": "A.1.4", "title": "Erschließungsstruktur", "page": 8 },
+            { "code": "A.1.5", "title": "EEWärmeG", "page": 9 },
+            { "code": "A.1.6", "title": "Versammlungsstätte", "page": 9 },
+            { "code": "A.1.7", "title": "Zählung", "page": 9 }
+          ]
+        },
+        {
+          "code": "A.2",
+          "title": "KG 220 - ÖFFENTLICHE ERSCHLIEßUNG",
+          "page": 10,
+          "children": [
+            { "code": "A.2.1", "title": "KG221 - Abwasserentsorgung", "page": 10 },
+            { "code": "A.2.2", "title": "KG 222 - Wasserversorgung", "page": 11 },
+            { "code": "A.2.3", "title": "KG 223 - Gasversorgung", "page": 12 },
+            { "code": "A.2.4", "title": "KG 224 – Wärmeversorgung", "page": 12 },
+            { "code": "A.2.5", "title": "KG 225 - Stromversorgung", "page": 13 }
+          ]
+        },
+        {
+          "code": "A.3",
+          "title": "KG 410 - ABWASSER-, WASSER, GASANLAGEN",
+          "page": 14,
+          "children": [
+            { "code": "A.3.1", "title": "KG 411 - Abwasseranlagen", "page": 14 },
+            { "code": "A.3.2", "title": "KG 411 - Regenwasseranlagen", "page": 16 },
+            { "code": "A.3.3", "title": "KG 411 - Notüberlaufsystem", "page": 18 },
+            { "code": "A.3.4", "title": "KG 412 - Trinkwasserversorgung", "page": 18 }
+          ]
+        },
+        {
+          "code": "A.4",
+          "title": "KG 420 - WÄRMEVERSORGUNGSANLAGEN",
+          "page": 21,
+          "children": [
+            { "code": "A.4.1", "title": "KG 421 – Wärmeerzeugungsanlagen", "page": 21 },
+            { "code": "A.4.2", "title": "KG 421 – Zentrale Warmwassererwärmungsanl.", "page": 24 },
+            { "code": "A.4.3", "title": "KG 422 – Wärmeverteilnetze", "page": 24 },
+            { "code": "A.4.4", "title": "KG 423 – Raumheizflächen", "page": 25 }
+          ]
+        },
+        {
+          "code": "A.5",
+          "title": "KG 434 - KÄLTETECHNISCHE ANLAGEN",
+          "page": 29
+        },
+        {
+          "code": "A.6",
+          "title": "KG 430 - LÜFTUNGSTECHNISCHE ANLAGEN",
+          "page": 34,
+          "children": [
+            { "code": "A.6.1", "title": "Grundlagen", "page": 34 },
+            { "code": "A.6.2", "title": "KG 431 - Lüftungsanlagen", "page": 37 },
+            { "code": "A.6.1", "title": "KG 432 - Teilklimaanlagen", "page": 41 }
+          ]
+        },
+        {
+          "code": "A.7",
+          "title": "KG 470 – NUTZUNGSSPEZIFISCHE ANLAGEN",
+          "page": 43,
+          "children": [
+            { "code": "A.7.1", "title": "KG 473 - Vollentsalzungsanlage", "page": 43 },
+            { "code": "A.7.2", "title": "KG 473 – Druckluftanlage", "page": 43 },
+            { "code": "A.7.3", "title": "KG 475 – Feuerlöschanlagen", "page": 43 },
+            { "code": "A.7.4", "title": "KG 477 – Prozesstechnische Anlagen", "page": 44 }
+          ]
+        },
+        {
+          "code": "A.8",
+          "title": "KG 480 - GEBÄUDEAUTOMATION",
+          "page": 45,
+          "children": [
+            { "code": "A.8.1", "title": "KG 481 - MSR-, DDC-Einrichtung", "page": 45 },
+            { "code": "A.8.2", "title": "KG 482 - MSR-Schaltanlagen", "page": 47 },
+            { "code": "A.8.3", "title": "KG 483 – Management – und Bedieneinrichtungen", "page": 48 },
+            { "code": "A.8.4", "title": "KG 484 – Raumautomatisierungssysteme", "page": 49 },
+            { "code": "A.8.5", "title": "KG 485 – Übertragungsnetze", "page": 49 },
+            { "code": "A.8.6", "title": "Störfestigkeit der Betriebsmittel (EMV)", "page": 50 },
+            { "code": "A.8.7", "title": "Normen und Vorschriften im Bereich MSR-Technik", "page": 50 }
+          ]
+        },
+        {
+          "code": "A.9",
+          "title": "KG 540 – TECHNISCHE ANLAGEN IN AUßENANLAGEN",
+          "page": 51,
+          "children": [
+            { "code": "A.9.1", "title": "Grundwasserbrunnenanlage", "page": 51 }
+          ]
+        }
+      ]
+    },
+    { "code": "B.", "title": "KOSTENSCHÄTZUNG", "page": 54 },
+    { "code": "C.", "title": "BERECHNUNGEN", "page": 55 },
+    { "code": "D.", "title": "FRAGENKATALOG", "page": 56 },
+    { "code": "E.", "title": "PLANLISTE / GRUNDRISSE / SCHEMATA / SCHNITTE U. DETAILS", "page": 57 }
+  ]
+}
+
