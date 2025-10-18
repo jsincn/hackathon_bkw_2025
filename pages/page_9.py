@@ -2,10 +2,14 @@ import requests
 import streamlit as st
 import json
 from pathlib import Path
+from io import BytesIO
+try:
+    from docx import Document
+except ImportError:
+    Document = None  # Will handle gracefully if not installed
 
 from ui_functions import display_progressbar
 
-# Simple styling placeholder (avoid dependency on ui_functions for this isolated page build feature)
 try:
     from ui_functions import styling
 except ImportError:
@@ -138,8 +142,8 @@ def finalize_current_pending(points_text):
         st.session_state.pending_index = 0
     st.rerun()
 
-st.title("📘 Report Builder")
-st.caption("Add sections one by one. They will appear below (newest on top).")
+st.title("Report Builder")
+st.caption("Add sections one by one. Use the previously generated data.")
 
 col_left, col_right = st.columns([6,4])
 
@@ -279,10 +283,8 @@ with col_right:
         st.info("No sections yet. Add one on the left.")
 
 st.divider()
-
-col_dl, col_clear = st.columns([2,2])
 def export_markdown():
-    # Always export in template order (id ascending)
+    # Retained for internal use (DOCX conversion) but no longer exposed as button
     lines = []
     ordered = sorted(st.session_state.report_entries, key=lambda x: x.get('order', 0))
     for e in ordered:
@@ -295,17 +297,51 @@ def export_markdown():
     return "\n\n".join(lines)
 
 report_markdown = export_markdown()
-with col_dl:
-    st.download_button("Download Markdown", data=report_markdown, file_name="report.md", mime="text/markdown", disabled=not bool(report_markdown.strip()))
-with col_clear:
-    if st.button("Clear Report", disabled=not st.session_state.report_entries):
-        st.session_state.report_entries = []
-        st.session_state.all_sections = load_sections()
-        st.session_state.used_ids = []
-        st.session_state.pending_sections = []
-        st.session_state.pending_index = 0
-        reset_to_title_stage()
-        st.success("Report cleared.")
+def export_docx():
+    if Document is None:
+        return None
+    doc = Document()
+    ordered = sorted(st.session_state.report_entries, key=lambda x: x.get('order', 0))
+    for e in ordered:
+        # Heading
+        heading_level = min(e['depth'] + 1, 4)  # docx supports heading levels 1-9, keep shallow
+        raw_title = e['title']
+        if raw_title.startswith(e['code']):
+            raw_title = raw_title[len(e['code']):].lstrip(" .")
+        heading_text = f"{e['code']} {raw_title}".strip()
+        doc.add_heading(heading_text, level=heading_level)
+        # Points: treat markdown lightly (remove leading bullet markers)
+        if e['points']:
+            # Simple markdown to text conversion for bullets
+            lines = []
+            for line in e['points'].splitlines():
+                stripped = line.lstrip('-* ').strip()
+                lines.append(stripped)
+            paragraph_text = '\n'.join(lines).strip()
+            if paragraph_text:
+                doc.add_paragraph(paragraph_text)
+    bio = BytesIO()
+    doc.save(bio)
+    bio.seek(0)
+    return bio
+
+docx_bytes = export_docx()
+st.markdown("<div style='margin-top:1rem'></div>", unsafe_allow_html=True)
+if docx_bytes is not None and st.session_state.report_entries:
+    st.download_button(
+        label="📄 Generate & Download DOCX Report",
+        data=docx_bytes.getvalue(),
+        file_name="report.docx",
+        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        use_container_width=True,
+        type="primary"
+    )
+else:
+    st.button("📄 Generate & Download DOCX Report", disabled=True, use_container_width=True)
+    if Document is None:
+        st.info("python-docx not installed; install and rerun to enable DOCX export.")
+    elif not st.session_state.report_entries:
+        st.info("Add sections to enable DOCX export.")
 
 # Progressbar
 with my_bar:
