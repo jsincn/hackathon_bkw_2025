@@ -70,27 +70,27 @@ def process_file(file):
 
         # Transform the files 
         # The program starts with roomlist
-        if (st.session_state['current_step'] == 1):
-            st.markdown(f"{file_icon} **{st.session_state['roomlist_file_name']}**")
+        if (st.session_state['current_step'] == 2):
+            if 'roomlist_file_name' in st.session_state:
+                st.markdown(f"{file_icon} **{st.session_state['roomlist_file_name']}**")
             st.session_state["roomtype"] = load_room_types(file)
-        
+            
         # Current Step 0
         else:
             st.session_state['roomlist'] = load_room_list(file)
             st.session_state['roomlist_file_name'] = file.name # store for later use
         
-        st.session_state['current_step'] = st.session_state['current_step'] +1
         return True
     return False
 
 def display_progressbar():
     number_of_all_steps = st.session_state['number_of_all_steps']
     match st.session_state['current_step']:
-        case 0: st.progress(1, text="Start")
-        case 1: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Room Assignment")
-        case 2: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Value Estimation")
-        case 3: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Cost Estimation")
-        case 4: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Report")
+        case 1: st.progress(1, text="Start")
+        case 2: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Room Assignment")
+        case 3: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Value Estimation")
+        case 4: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Cost Estimation")
+        case 5: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Report")
 
 def display_message():
     chat_messages = [
