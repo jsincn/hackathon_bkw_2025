@@ -6,7 +6,7 @@ def load_room_types(uploaded_file) -> pd.DataFrame:
     # === CLEAN UP THE HEADER ===
     # Combine multi-level headers into one readable header name
     rt_df.columns = [
-        " | ".join([str(x) for x in col if pd.notna(x) and "Unnamed" not in x]).strip()
+        " | ".join([str(x) for x in col if pd.notna(x) and "Unnamed" not in str(x)]).strip()
         for col in rt_df.columns.values
     ]
     
@@ -47,7 +47,49 @@ def load_room_types(uploaded_file) -> pd.DataFrame:
 def load_room_list(uploaded_file) -> pd.DataFrame:
     df = pd.read_excel(
         uploaded_file,
-        sheet_name="Leistungsermittlung Raumdaten",
+        skiprows=5,
+        header=[0, 2],  # two-level header
+    )
+
+    # === CLEAN UP HEADER NAMES ===
+    # Combine hierarchical headers into one string
+    df.columns = [
+        " | ".join([str(x) for x in col if pd.notna(x) and "Unnamed" not in str(x)]).strip()
+        for col in df.columns.values
+    ]
+
+    df = df.dropna(axis=1, how='all')
+    df = df.dropna(axis=0, how='all')
+    print
+    df = df[df["Gebäudeteil"] != "Teilergebnis/Summe"]
+    df = df.dropna(subset=["Geschoss"], how='all')
+    # Create a mapping of German column names to English terms
+    column_mapping = {
+        'Gebäudeteil': 'Building Part',
+        'Geschoss': 'Floor',
+        'Raum-Nr.': 'Room Number',
+        'Raum-Bezeichnung': 'Room Description',
+        'Nummer Raumtyp': 'Room Type Number',
+        'Bezeichnung Raumtyp': 'Room Type Description',
+        'Fläche | m²': 'Area (m²)',
+        'Volumen | m³': 'Volume (m³)',
+        'lichte Raumhöhe | m': 'Clear Room Height (m)',
+        'Raum-temperatur Winter | °C': 'Room Temperature Winter (°C)',
+        'Raum-temperatur Sommer | °C': 'Room Temperature Summer (°C)',
+        'Raum \nAnforderung Luftfeuchte | % rel. Feuchte': 'Room Humidity Requirement (% rel. Humidity)',
+        'Raum mit Sprinkler-schutz | ja / nein': 'Room with Sprinkler Protection (yes/no)',
+        'Anzahl der Personen/ Gegenstände': 'Number of Persons/Objects'
+    }
+    df = df[[col for col in df.columns if col != ""]]
+    # Apply the mapping to rename columns
+    df = df.rename(columns=column_mapping)
+    return df
+
+
+def load_room_heating_types(uploaded_file) -> pd.DataFrame:
+    df = pd.read_excel(
+        uploaded_file,
+        sheet_name="Leistungsermittlung KLT_HZG",
         skiprows=5,
         header=[0, 2],  # two-level header
     )
@@ -73,14 +115,11 @@ def load_room_list(uploaded_file) -> pd.DataFrame:
         'Bezeichnung Raumtyp': 'Room Type Description',
         'Fläche | m²': 'Area (m²)',
         'Volumen | m³': 'Volume (m³)',
-        'lichte Raumhöhe | m': 'Clear Room Height (m)',
-        'Raum-temperatur Winter | °C': 'Room Temperature Winter (°C)',
-        'Raum-temperatur Sommer | °C': 'Room Temperature Summer (°C)',
-        'Raum \nAnforderung Luftfeuchte | % rel. Feuchte': 'Room Humidity Requirement (% rel. Humidity)',
-        'Raum mit Sprinkler-schutz | ja / nein': 'Room with Sprinkler Protection (yes/no)',
-        'Anzahl der Personen/ Gegenstände': 'Number of Persons/Objects'
+        'Gesamt Heizlast | kW': 'Total Heating Load (kW)',
+        'Gesamt Kühlast | kW': 'Total Cooling Load (kW)',
     }
     df = df[[col for col in df.columns if col != ""]]
+    df = df[[col for col in df.columns if col in column_mapping.keys()]]
     # Apply the mapping to rename columns
     df = df.rename(columns=column_mapping)
     return df
