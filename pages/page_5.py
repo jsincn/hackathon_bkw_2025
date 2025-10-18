@@ -103,7 +103,6 @@ def get_confidence_status(confidence):
 # Add status column
 filtered_df['Status'] = filtered_df['Confidence'].apply(get_confidence_status)
 
-######################################################################################################################################################
 # Display editable table
 if len(filtered_df) > 0:
     # Select columns to display
