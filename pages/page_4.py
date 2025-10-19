@@ -51,7 +51,7 @@ with col2:
         st.session_state['matched_results'] = matched_df
         
         progress_bar.progress(100)
-        status_text.markdown("**✅ Fertig!** Wir leiten Sie weiter zu den Ergebnissen...")
+        status_text.markdown("**:material/check_circle: Fertig!** Wir leiten Sie weiter zu den Ergebnissen...")
         time.sleep(1)
         
         # Move to next page

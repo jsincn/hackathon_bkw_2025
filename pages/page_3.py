@@ -3,10 +3,11 @@ from pathlib import Path
 from io import StringIO
 import pandas as pd
 import os
-from ui_functions import styling, display_progressbar, display_message
+from ui_functions import styling, display_progressbar, display_message, generateButtons
 
 styling()
 st.session_state['current_step'] = 3
+
 # --- PROGRESS BAR WITH STEPS ---
 my_bar = st.empty()
 
@@ -41,11 +42,7 @@ st.markdown("---")
 
 bottom_col1, bottom_col2, bottom_col3 = st.columns([3, 4, 3])
 
-with bottom_col2:
-    if st.button("Weiter →", use_container_width=True, type="primary"):
-        st.session_state['current_step'] = st.session_state.get('current_step', 0) + 1
-        # Navigate to the loading page
-        st.switch_page("pages/page_4.py")
+generateButtons();
 
 # Progressbar
 with my_bar:
