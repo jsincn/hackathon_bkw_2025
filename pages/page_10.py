@@ -3,6 +3,7 @@ import os
 import streamlit as st
 import json
 from pathlib import Path
+from dotenv import load_dotenv
 from io import BytesIO
 try:
     from docx import Document
@@ -54,6 +55,7 @@ def rephrase_with_ollama(markdown_text: str, rephrase_with_data: str = "") -> st
 
     Keeps existing signature for UI compatibility. Expects OPENAI_KEY in environment.
     """
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
     api_key = os.getenv("OPENAI_API_KEY")
     if not api_key:
         return "ERROR: Missing OPENAI_API_KEY environment variable. Set it to use ChatGPT rephrasing."
