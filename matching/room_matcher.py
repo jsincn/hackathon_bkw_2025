@@ -23,18 +23,12 @@ except ImportError:
 
 # Optional LLM fallback
 try:
-    import openai
+    from openai import OpenAI
     OPENAI_AVAILABLE = True
 except ImportError:
     OPENAI_AVAILABLE = False
 
-try:
-    import requests
-    OLLAMA_AVAILABLE = True
-except ImportError:
-    OLLAMA_AVAILABLE = False
-
-LLM_AVAILABLE = OPENAI_AVAILABLE or OLLAMA_AVAILABLE
+LLM_AVAILABLE = OPENAI_AVAILABLE
 
 # Import our configuration manager
 from config_manager import ConfigManager
@@ -67,11 +61,9 @@ class MatcherConfig:
         self.BATCH_SIZE: int = 1000
         
         # LLM settings
-        self.LLM_PROVIDER: str = "ollama"  # "openai" or "ollama"
-        self.LLM_MODEL: str = "gemma3:4b"  # Gemma 3 4B model (multimodal, 128K context)
+        self.LLM_MODEL: str = "gpt-3.5-turbo"  # OpenAI model
         self.LLM_TEMPERATURE: float = 0.0
         self.LLM_MAX_TOKENS: int = 10
-        self.OLLAMA_URL: str = "http://localhost:11434"
         
         # LLM settings
         self.ENABLE_LLM_FALLBACK: bool = self.config_manager.is_llm_fallback_enabled()
@@ -352,7 +344,7 @@ class ProductionRoomMatcher:
             return best_match, best_score
     
     def _llm_fallback(self, description: str) -> Tuple[Optional[str], str, float]:
-        """LLM fallback for unmatched cases"""
+        """LLM fallback for unmatched cases using OpenAI"""
         if not LLM_AVAILABLE:
             return None, "", 0.0
         
@@ -369,14 +361,7 @@ Room Description: "{description}"
 Return only the numeric code (e.g., "5") or "EMPTY" if no good match exists. Do not explain."""
 
         try:
-            if self.config.LLM_PROVIDER == "ollama" and OLLAMA_AVAILABLE:
-                return self._ollama_fallback(prompt, description)
-            elif self.config.LLM_PROVIDER == "openai" and OPENAI_AVAILABLE:
-                return self._openai_fallback(prompt, description)
-            else:
-                logger.warning(f"LLM provider {self.config.LLM_PROVIDER} not available")
-                return None, "", 0.0
-                
+            return self._openai_fallback(prompt, description)
         except Exception as e:
             logger.warning(f"LLM fallback failed: {e}")
             return None, "", 0.0
@@ -385,44 +370,23 @@ Return only the numeric code (e.g., "5") or "EMPTY" if no good match exists. Do 
         """OpenAI fallback implementation"""
         api_key = os.environ.get("OPENAI_API_KEY")
         if not api_key:
-            logger.warning("OpenAI API key not found")
+            logger.warning("OpenAI API key not found in environment variables")
             return None, "", 0.0
         
-        openai.api_key = api_key
-        
-        response = openai.ChatCompletion.create(
-            model=self.config.LLM_MODEL,
-            messages=[{"role": "user", "content": prompt}],
-            temperature=self.config.LLM_TEMPERATURE,
-            max_tokens=self.config.LLM_MAX_TOKENS
-        )
-        
-        result = response.choices[0].message.content.strip()
-        return self._validate_llm_result(result, description)
-    
-    def _ollama_fallback(self, prompt: str, description: str) -> Tuple[Optional[str], str, float]:
-        """Ollama fallback implementation"""
         try:
-            response = requests.post(
-                f"{self.config.OLLAMA_URL}/api/generate",
-                json={
-                    "model": self.config.LLM_MODEL,
-                    "prompt": prompt,
-                    "stream": False,
-                    "options": {
-                        "temperature": self.config.LLM_TEMPERATURE,
-                        "num_predict": self.config.LLM_MAX_TOKENS
-                    }
-                },
-                timeout=30
+            client = OpenAI(api_key=api_key)
+            
+            response = client.chat.completions.create(
+                model=self.config.LLM_MODEL,
+                messages=[{"role": "user", "content": prompt}],
+                temperature=self.config.LLM_TEMPERATURE,
+                max_tokens=self.config.LLM_MAX_TOKENS
             )
-            response.raise_for_status()
             
-            result = response.json()["response"].strip()
+            result = response.choices[0].message.content.strip()
             return self._validate_llm_result(result, description)
-            
         except Exception as e:
-            logger.warning(f"Ollama fallback failed: {e}")
+            logger.warning(f"OpenAI API call failed: {e}")
             return None, "", 0.0
     
     def _validate_llm_result(self, result: str, description: str) -> Tuple[Optional[str], str, float]:
@@ -619,9 +583,7 @@ def main():
     parser.add_argument("--verbose", "-v", action="store_true", help="Enable verbose logging")
     parser.add_argument("--use-llm", action="store_true", help="Enable LLM fallback")
     parser.add_argument("--no-llm", action="store_true", help="Disable LLM fallback for faster processing")
-    parser.add_argument("--llm-provider", choices=["openai", "ollama"], default="ollama", help="LLM provider (default: ollama)")
-    parser.add_argument("--llm-model", default="gemma3:4b", help="LLM model name (default: gemma3:4b)")
-    parser.add_argument("--ollama-url", default="http://localhost:11434", help="Ollama server URL (default: http://localhost:11434)")
+    parser.add_argument("--llm-model", default="gpt-3.5-turbo", help="OpenAI model name (default: gpt-3.5-turbo)")
     parser.add_argument("--threshold", type=float, default=0.6, help="Fuzzy matching threshold (default: 0.6)")
     
     args = parser.parse_args()
@@ -634,9 +596,7 @@ def main():
     config_manager = ConfigManager(args.config) if args.config else ConfigManager()
     config = MatcherConfig(config_manager)
     config.FUZZY_MATCH_THRESHOLD = args.threshold
-    config.LLM_PROVIDER = args.llm_provider
     config.LLM_MODEL = args.llm_model
-    config.OLLAMA_URL = args.ollama_url
     
     # Disable LLM if --no-llm flag is used
     if args.no_llm:

@@ -164,6 +164,8 @@ if st.button("Weiter →", type="primary", use_container_width=True):
     st.success("Wir leiten Sie weiter zur nächsten Seite")
     # Navigate to next page when ready
     # st.switch_page("pages/page_valueestimation.py")
+    # Navigate to page 6 for HCA calculations review
+    st.switch_page("pages/page_6.py")
 
 # --- PROGRESS BAR ---
 with my_bar:

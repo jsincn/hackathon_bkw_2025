@@ -1,6 +1,6 @@
 # Ignore everything in data/ directory
 data/*
-
+env/*
 # But keep DUMP DATA HERE.md
 !data/DUMP\ DATA\ HERE.md
 

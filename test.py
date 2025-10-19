@@ -24,17 +24,17 @@ def h_c_a_calculation(roomdata_path, roomtype_path):
     for col in [
         "Number of Persons/Objects",
         "Area (m²)",
-        "Raumlufttechnik | Lüftung (gem. DIN EN 16798) | Mindest- Außenluft- Volumenstrom | nach Personen und Fläche | m³/h*Pers.",
-        "Raumlufttechnik | Lüftung (gem. DIN EN 16798) | Mindest- Außenluft- Volumenstrom | nach Personen und Fläche | m³/h*m²"
+        "Min Outside Air Flow Per Person (m³/h*Pers)",
+        "Min Outside Air Flow Per Area (m³/h*m²)"
     ]:
         if col in merged.columns:
             merged[col] = pd.to_numeric(merged[col], errors="coerce").fillna(0)
 
     merged["Ventilation Airflow (m³/h)"] = (
         merged.get("Number of Persons/Objects", 0) *
-        merged.get("Raumlufttechnik | Lüftung (gem. DIN EN 16798) | Mindest- Außenluft- Volumenstrom | nach Personen und Fläche | m³/h*Pers.", 0)
+        merged.get("Min Outside Air Flow Per Person (m³/h*Pers)", 0)
         + merged.get("Area (m²)", 0) *
-        merged.get("Raumlufttechnik | Lüftung (gem. DIN EN 16798) | Mindest- Außenluft- Volumenstrom | nach Personen und Fläche | m³/h*m²", 0)
+        merged.get("Min Outside Air Flow Per Area (m³/h*m²)", 0)
     )
 
     return merged

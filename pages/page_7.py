@@ -34,7 +34,7 @@ bottom_col1, bottom_col2 = st.columns([8,2])
     # ...existing code...
 with bottom_col1:
     # Your data
-    values = [i for i in range(1, 20)]
+    values = st.session_state['matched_results']['Matched Room Type'].unique().tolist()
     options = measures.keys()
     if heat_src == "Fernwärmeübergabekompensator":
         default_val = "Heizkörper"
@@ -51,10 +51,7 @@ with bottom_col1:
             "Item": values,
             "Category": [None] * len(values)
         })
-
-    if 'previous_data' not in st.session_state:
-        st.session_state.previous_data = st.session_state.saved_data.copy()
-
+        
     # Configure the data editor
     st.subheader("Wählen sie die Heizungskategorie für jeden Raum:")
     edited_df = st.data_editor(
@@ -79,11 +76,10 @@ with bottom_col1:
     # Function to save data
     def save_data(current_df):
         st.session_state.saved_data = current_df.copy()
-        st.session_state.previous_data = current_df.copy()
         st.success("Daten erfolgreich gespeichert!")
 
     # Check if data has changed and save
-    if not edited_df.equals(st.session_state.previous_data):
+    if not edited_df.equals(st.session_state.saved_data):
         save_data(edited_df)
 with bottom_col2:
     generateTemplateButton()
