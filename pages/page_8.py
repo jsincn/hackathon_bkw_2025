@@ -37,8 +37,6 @@ helps = [
 ]
 
 heating_mapping = {i: device for i, device in enumerate(st.session_state.saved_data['Category'])}
-st.write(heating_mapping)
-st.write(st.session_state['matched_results'])
 
 df, total_cost = estimate_raumheizkosten(st.session_state['matched_results'], heating_mapping)
 with bottom_col2:

@@ -8,17 +8,8 @@ st.session_state['current_step'] = 6
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from ui_functions import styling, display_progressbar, display_message
+from hca_estimation import h_c_a_calculation
 
-# Import the HCA calculation function from the local test.py file
-parent_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-test_module_path = os.path.join(parent_dir, 'hca_estimation.py')
-if os.path.exists(test_module_path):
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("local_test", test_module_path)
-    local_test = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(local_test)
-else:
-    local_test = None
 
 # --- PAGE CONFIG ---
 st.set_page_config(page_title="Plan Smart", layout="wide")
@@ -102,11 +93,6 @@ with top_col2:
                             st.switch_page("pages/page_5.py")
                     
                     st.stop()
-                
-                # Use the h_c_a_calculation function from test.py
-                if local_test is None:
-                    raise ImportError("Could not import hca_estimation.py module")
-                
                 # Since we have the data in memory, we need to simulate what test.py does
                 # but with our session state data instead of file paths
                 
