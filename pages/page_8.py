@@ -39,6 +39,7 @@ helps = [
 heating_mapping = {i: device for i, device in enumerate(st.session_state.saved_data['Category'])}
 
 df, total_cost = estimate_raumheizkosten(st.session_state['matched_results'], heating_mapping)
+st.session_state['heating_cost'] = df
 with bottom_col2:
 
     heating, cooling, ventilation = st.tabs(["Heizungskosten", "Kühlkosten", "Lüftungskosten"])
