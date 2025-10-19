@@ -14,6 +14,7 @@ styling()
 # --- PROGRESS BAR WITH STEPS ---
 
 my_bar = st.empty()
+st.session_state['current_step'] = 7
 
 # --- MAIN LAYOUT ---
 top_col1, top_col2, top_col3 = st.columns([2, 5, 3])

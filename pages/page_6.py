@@ -3,6 +3,7 @@ import pandas as pd
 import sys
 import os
 
+st.session_state['current_step'] = 6
 # Add the parent directory to the Python path to import ui_functions
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -92,7 +93,6 @@ with top_col2:
                             st.switch_page("pages/page_5.py")
                     
                     st.stop()
-
                 # Since we have the data in memory, we need to simulate what test.py does
                 # but with our session state data instead of file paths
                 
@@ -168,6 +168,7 @@ with top_col2:
             
             # Display the results in an editable format - show only key columns
             st.markdown("**HCA Calculation Results - Edit values below if needed:**")
+            st.info("💡 You can edit the Heating (kW), Cooling (kW), and Ventilation Airflow (m³/h) values directly in the table below. Click 'Save Changes' to save your modifications.")
             
             # Select only the essential columns for display
             display_columns = [
@@ -202,7 +203,31 @@ with top_col2:
                 }
             )
             
-            # Store the edited data in session state
+            # Add save button for edited values
+            col1, col2, col3 = st.columns([1, 1, 1])
+            
+            with col2:
+                if st.button("💾 Save Changes", type="primary", use_container_width=True):
+                    # Store the edited data in session state
+                    st.session_state['edited_hca_results'] = edited_df
+                    
+                    # Update the main results dataframe with edited values
+                    for idx, row in edited_df.iterrows():
+                        room_num = row['Room Number']
+                        # Find the corresponding row in results_df and update it
+                        mask = results_df['Room Number'] == room_num
+                        if mask.any():
+                            results_df.loc[mask, 'Heating (kW)'] = row['Heating (kW)']
+                            results_df.loc[mask, 'Cooling (kW)'] = row['Cooling (kW)']
+                            results_df.loc[mask, 'Ventilation Airflow (m³/h)'] = row['Ventilation Airflow (m³/h)']
+                    
+                    # Store updated results in session state
+                    st.session_state['hca_results'] = results_df
+                    
+                    st.success("✅ HCA calculation values saved successfully!")
+                    st.rerun()
+            
+            # Store the edited data in session state (for display purposes)
             st.session_state['edited_hca_results'] = edited_df
             
         except Exception as e:
@@ -233,6 +258,14 @@ with top_col2:
         st.warning("No data available. Please go back and upload the required files.")
         st.info("You need to upload roomlist and roomtype files first.")
 
+st.markdown("---")
+
+# --- NAVIGATION ---
+if st.button("Fortsetzen", type="primary", use_container_width=True):
+    st.session_state['current_step'] = st.session_state['current_step'] + 1
+    st.success("Moving to next step...")
+    # Navigate to page 7
+    st.switch_page("pages/page_7.py")
 
 # Progressbar
 with my_bar:
