@@ -99,7 +99,7 @@ def display_progressbar():
 def display_message():
     chat_messages = [
         "",
-        ":material/emoji_people: Willkommen beim Ihrem Assistent zum berechnen von Räumen!\n\n Wir beginnen den Prozess mit dem Hochladen der Raumdaten.",
+        ":material/emoji_people: Willkommen! Diese Programm führt Sie durch den LP2-Schätzungsprozess der Gebäudeplanung.!\n\n Insbesondere wird folgendes behandelt: Zuordnung von Raumtypen, Schätzung von Heizkosten und Erstellung eines Erläuterungsbericht.\n\n Wir beginnen den Prozess mit dem Hochladen der Raumdaten.",
         ":material/folder: Bitte laden Sie rechts Ihre Raumdokumente hoch.",
         ":material/table: Diese Daten haben Sie hochgeladen, wenn Sie mit diesen Daten fortfahren wollen, drücken Sie auf Weiter.",
         "Laden",
