@@ -1,4 +1,3 @@
-import streamlit as st
 import pandas as pd
 import numpy as np
 
@@ -89,7 +88,6 @@ def estimate_raumheizkosten(room_data: pd.DataFrame, type_to_device_dict : dict)
         .apply(aggregate_group)
         .reset_index(name='Gesamtmenge')
     )
-    st.write(calc_over_heat_types)
 
     calc_over_heat_types['Einheitskosten'] = calc_over_heat_types["Raumheizung"].map(cost)
     calc_over_heat_types['Gesamtkosten'] = calc_over_heat_types['Gesamtmenge'] * calc_over_heat_types['Einheitskosten']

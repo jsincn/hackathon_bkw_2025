@@ -6,136 +6,69 @@ import pandas as pd
 import re
 from typing import Dict, List, Optional, Tuple, Set
 from collections import defaultdict
-
+from matching.room_matcher import ProductionRoomMatcher, MatcherConfig
 # Import configuration manager
 from matching.config_manager import ConfigManager
 
-# Text normalization
-UMLAUTS = {
-    "ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss",
-    "Ä": "Ae", "Ö": "Oe", "Ü": "Ue",
-}
 
-def normalize(s: str) -> str:
-    """Normalize text for consistent matching"""
-    if s is None:
-        s = ""
-    s = str(s).strip().lower()
-    
-    for k, v in UMLAUTS.items():
-        s = s.replace(k, v)
-    
-    s = re.sub(r"[._,:;()\[\]{}]", " ", s)
-    s = s.replace("-", " ").replace("/", " ").replace("\\", " ")
-    s = re.sub(r"\s+", " ", s).strip()
-    return s
+def _build_mapping_from_roomtype_df(roomtype_df: pd.DataFrame) -> Dict[str, str]:
+    """Build mapping dictionary from the room type dataframe.
+    Expect columns like ['Code', 'Label'] OR tries to infer.
+    """
+    if roomtype_df is None or roomtype_df.empty:
+        return {}
+    # Try common column names
+    label_col_candidates = [
+        'Label', 'Bezeichnung', 'Room Type', 'Raumtyp', 'Description'
+    ]
+    code_col_candidates = [
+        'Code', 'Nummer', 'ID', 'Typ Nummer', 'Room Type Code'
+    ]
+    label_col = next((c for c in label_col_candidates if c in roomtype_df.columns), None)
+    code_col = next((c for c in code_col_candidates if c in roomtype_df.columns), None)
+    if not label_col or not code_col:
+        # Fallback: first two columns
+        cols = list(roomtype_df.columns)
+        if len(cols) >= 2:
+            code_col, label_col = cols[0], cols[1]
+        else:
+            return {}
+    mapping: Dict[str, str] = {}
+    for _, r in roomtype_df.iterrows():
+        code = r.get(code_col)
+        label = r.get(label_col)
+        if code is None or label is None:
+            continue
+        label_str = str(label).strip()
+        code_str = str(code).strip()
+        if label_str and code_str:
+            mapping[label_str] = code_str
+    return mapping
 
-def tokenize(s: str) -> List[str]:
-    """Tokenize normalized text"""
-    return normalize(s).split()
-
-# Generic keyword buckets
-BUCKETS = {
-    "office": ["buero", "buro", "einzelbuero", "doppelbuero", "mehrpersonenbuero", "sekretariat", "verwaltung"],
-    "meeting": ["besprech", "seminar", "konferenz", "meeting"],
-    "social": ["aufenthalt", "sozialraum", "cafeteria", "kantine", "foyer"],
-    "traffic": ["flur", "korridor", "gang", "verkehrsflaeche"],
-    "kitchen": ["teekueche", "pantry", "kitchen"],
-    "wc": ["wc", "toilette", "toilet"],
-    "lab": ["labor", "reinraum", "laboratory"],
-    "tech": ["technik", "elt", "hausanschluss", "server"],
-}
-
-class StreamlitRoomMatcher:
-    """Simplified room matcher for Streamlit"""
-    
-    def __init__(self):
-        self.config_manager = ConfigManager()
-        self.normalized_mapping: Dict[str, str] = {}
-        self.original_mapping: Dict[str, str] = {}
-        self.token_index: Dict[str, Set[str]] = defaultdict(set)
-        
-    def build_indexes(self, roomtype_df: pd.DataFrame):
-        """Build indexes from room type dataframe"""
-        self.normalized_mapping = {}
-        self.original_mapping = {}
-        
-        # Extract mapping from room type dataframe
-        if 'Number' in roomtype_df.columns and 'Description' in roomtype_df.columns:
-            for _, row in roomtype_df.iterrows():
-                number = str(row['Number']).strip()
-                description = str(row['Description']).strip()
-                
-                if number and description:
-                    self.original_mapping[description] = number
-                    norm_desc = normalize(description)
-                    self.normalized_mapping[norm_desc] = number
-                    
-                    # Build token index
-                    for token in norm_desc.split():
-                        self.token_index[token].add(norm_desc)
-    
-    def match_room(self, description: str) -> Tuple[Optional[str], str, float, str, bool]:
-        """Match a single room description"""
-        if not description or not str(description).strip():
-            return None, "", 0.0, "Empty description", False
-        
-        norm_desc = normalize(str(description))
-        
-        # Stage 1: Exact match
-        if norm_desc in self.normalized_mapping:
-            confidence = 1.0
-            suggestion = self.config_manager.get_suggestion(description, self.normalized_mapping[norm_desc], confidence)
-            review_needed = self.config_manager.should_review(confidence)
-            return self.normalized_mapping[norm_desc], norm_desc, confidence, suggestion, review_needed
-        
-        # Stage 2: Contains match
-        for label, code in self.normalized_mapping.items():
-            if norm_desc in label or label in norm_desc:
-                confidence = 0.95
-                suggestion = self.config_manager.get_suggestion(description, code, confidence)
-                review_needed = self.config_manager.should_review(confidence)
-                return code, label, confidence, suggestion, review_needed
-        
-        # Stage 3: Bucket match
-        tokens = tokenize(description)
-        for bucket, keywords in BUCKETS.items():
-            if any(keyword in token for token in tokens for keyword in keywords):
-                # Find best match in this bucket
-                for label, code in self.normalized_mapping.items():
-                    if any(keyword in label for keyword in keywords):
-                        confidence = 0.7
-                        suggestion = self.config_manager.get_suggestion(description, code, confidence)
-                        review_needed = self.config_manager.should_review(confidence)
-                        return code, label, confidence, suggestion, review_needed
-        
-        # No match found
-        return None, "", 0.0, "No match found", True
-    
-    def match_all_rooms(self, roomlist_df: pd.DataFrame) -> pd.DataFrame:
-        """Match all rooms in the room list dataframe"""
-        results = []
-        
-        for idx, row in roomlist_df.iterrows():
-            room_desc = row.get('Room Description', '')
-            
-            matched_code, matched_label, confidence, suggestion, review_needed = self.match_room(room_desc)
-            
-            result_row = row.to_dict()
-            result_row['Matched Room Type'] = matched_code if matched_code else ''
-            result_row['Matched Label'] = matched_label
-            result_row['Confidence'] = confidence
-            result_row['Suggestion'] = suggestion
-            result_row['Review Needed'] = review_needed
-            result_row['Original Index'] = idx
-            
-            results.append(result_row)
-        
-        return pd.DataFrame(results)
+def match_all_rooms(roomlist_df: pd.DataFrame, matcher: ProductionRoomMatcher) -> pd.DataFrame:
+    """Match all rooms in the room list dataframe using a prepared matcher"""
+    results = []
+    for idx, row in roomlist_df.iterrows():
+        room_desc = row.get('Room Description') or row.get('Beschreibung') or row.get('Bezeichnung') or ''
+        matched_code, matched_label, confidence, suggestion, review_needed = matcher.match_room(room_desc)
+        result_row = row.to_dict()
+        result_row['Matched Room Type'] = matched_code or ''
+        result_row['Matched Label'] = matched_label
+        result_row['Confidence'] = confidence
+        result_row['Suggestion'] = suggestion
+        result_row['Review Needed'] = review_needed
+        result_row['Original Index'] = idx
+        results.append(result_row)
+    return pd.DataFrame(results)
 
 def perform_matching(roomlist_df: pd.DataFrame, roomtype_df: pd.DataFrame) -> pd.DataFrame:
-    """Main function to perform room matching"""
-    matcher = StreamlitRoomMatcher()
-    matcher.build_indexes(roomtype_df)
-    matched_df = matcher.match_all_rooms(roomlist_df)
-    return matched_df
+    """Main function to perform room matching.
+    Builds matcher once from roomtype_df mapping and applies to all rooms.
+    """
+    config_manager = ConfigManager()
+    config = MatcherConfig(config_manager)
+    matcher = ProductionRoomMatcher(config)
+    mapping = _build_mapping_from_roomtype_df(roomtype_df)
+    if mapping:
+        matcher.build_indexes(mapping)
+    return match_all_rooms(roomlist_df, matcher)
