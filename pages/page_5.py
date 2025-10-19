@@ -165,7 +165,7 @@ if st.button("Next Step →", type="primary", use_container_width=True):
     st.session_state['current_step'] = st.session_state['current_step'] + 1
     st.success("Moving to next step...")
     # Navigate to next page when ready
-    # st.switch_page("pages/page_valueestimation.py")
+    st.switch_page("pages/page_7.py")
 
 # --- PROGRESS BAR ---
 with my_bar:
