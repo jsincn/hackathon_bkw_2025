@@ -1,27 +1,28 @@
+import streamlit as st
 import pandas as pd
 import numpy as np
 
 type_to_device = {
-    1.0: "Heizkörper",
-    2.0: "Fußbodenheizung",
-    3.0: "Fußbodenheizung",
-    4.0: "Betonkernaktivierung",
-    5.0: "Bodenkonvektor",
-    6.0: "Umluftheizgeräte",
-    7.0: "Umluftheizgeräte",
-    8.0: "Heizkörper",
-    9.0: "Heizkörper",
-    10.0: "Heizkörper",
-    11.0: "Heizkörper",
-    12.0: "Heizkörper",
-    13.0: "Bodenkonvektor",
-    14.0: "Fußbodenheizung",
-    15.0: "Fußbodenheizung",
-    16.0: "Fußbodenheizung",
-    17.0: "Fußbodenheizung",
-    18.0: "Heizkörper",
-    19.0: "Heizkörper",
-    20.0: "Heizkörper"
+    1: "Heizkörper",
+    2: "Fußbodenheizung",
+    3: "Fußbodenheizung",
+    4: "Betonkernaktivierung",
+    5: "Bodenkonvektor",
+    6: "Umluftheizgeräte",
+    7: "Umluftheizgeräte",
+    8: "Heizkörper",
+    9: "Heizkörper",
+    10: "Heizkörper",
+    11: "Heizkörper",
+    12: "Heizkörper",
+    13: "Bodenkonvektor",
+    14: "Fußbodenheizung",
+    15: "Fußbodenheizung",
+    16: "Fußbodenheizung",
+    17: "Fußbodenheizung",
+    18: "Heizkörper",
+    19: "Heizkörper",
+    20: "Heizkörper"
 }
 #According to Project 7 cost estimation sheet
 cost = {
@@ -58,15 +59,37 @@ def estimate_raumheizkosten(room_data: pd.DataFrame, type_to_device_dict : dict)
     double: total costs
     """
 
-    heat_df = room_data[['Room Type Number','Fläche']].copy()
-    heat_df["Raumheizung"] = heat_df['Room Type Number'].map(type_to_device_dict)
+    heat_df = room_data[['Matched Room Type','Area (m²)']].copy()
+    def map_room_type_to_device(room_type_num):
+        if pd.isna(room_type_num) or room_type_num == '' or room_type_num == 'None':
+            return None
+        room_type_str = str(room_type_num).strip()
+        return type_to_device_dict.get(int(room_type_str), None)
+
+    heat_df["Raumheizung"] = heat_df['Matched Room Type'].map(map_room_type_to_device)
+    heat_df.dropna(subset=['Raumheizung'], inplace=True)
     heat_df['Masseinheit'] = heat_df["Raumheizung"].map(measures)
     #   Calculate total quantities and costs per heating type, for each heating type, consider its measure
-    calc_over_heat_types = heat_df.groupby(['Raumheizung', "Masseinheit"]).apply(
-        lambda g: len(g) if g.name[1] == 'stk' 
-        else (g['Fläche']).sum() if g.name[1] == 'm2'
-        else np.sqrt(g['Fläche'].astype(float)).astype(int).sum() # for 'm' measure, we just assume that room is a square and the heating device is along a wall
-    ).reset_index(name='Gesamtmenge')
+    def aggregate_group(g: pd.DataFrame):
+        unit = g.name[1]
+        if unit == 'stk':
+            return len(g)
+        elif unit == 'm2':
+            return g['Area (m²)'].astype(float).sum()
+        elif unit == 'm':
+            # Assume square room: perimeter approx = 4 * sqrt(area); we approximate linear meters as sqrt(area)
+            return np.sqrt(g['Area (m²)'].astype(float)).astype(int).sum()
+        return 0
+        
+
+    # groupby.apply returns a Series; convert to DataFrame with proper column name
+    calc_over_heat_types = (
+        heat_df
+        .groupby(['Raumheizung', 'Masseinheit'])
+        .apply(aggregate_group)
+        .reset_index(name='Gesamtmenge')
+    )
+    st.write(calc_over_heat_types)
 
     calc_over_heat_types['Einheitskosten'] = calc_over_heat_types["Raumheizung"].map(cost)
     calc_over_heat_types['Gesamtkosten'] = calc_over_heat_types['Gesamtmenge'] * calc_over_heat_types['Einheitskosten']
