@@ -7,7 +7,7 @@ from ui_functions import styling, process_file, display_progressbar, display_mes
 
 # --- PAGE CONFIG ---
 st.set_page_config(page_title="Plan Smart", layout="wide")
-
+st.session_state['current_step'] = 2
 styling()
 
 # --- PROGRESS BAR WITH STEPS ---

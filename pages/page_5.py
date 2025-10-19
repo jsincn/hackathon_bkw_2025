@@ -8,6 +8,7 @@ styling()
 
 # --- PROGRESS BAR ---
 my_bar = st.empty()
+st.session_state['current_step'] = 5
 
 # Check if matching has been done
 if 'matched_results' not in st.session_state:
