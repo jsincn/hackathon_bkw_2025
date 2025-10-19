@@ -17,6 +17,7 @@ except ImportError:
     def styling():
         st.markdown("<style>.report-entry{border:1px solid #444;padding:0.75rem;border-radius:6px;margin-bottom:0.75rem;background:#1e1e1e;} .report-code{font-weight:600;color:#ffcc66;} textarea{font-family:monospace;}</style>", unsafe_allow_html=True)
 
+st.set_page_config(page_title="Berichtsgenerator", layout="wide")
 styling()
 
 my_bar = st.empty()
@@ -53,7 +54,7 @@ def rephrase_with_ollama(markdown_text: str, rephrase_with_data: str = "") -> st
 
     Keeps existing signature for UI compatibility. Expects OPENAI_KEY in environment.
     """
-    api_key = os.getenv("OPENAI_KEY")
+    api_key = os.getenv("OPENAI_API_KEY")
     if not api_key:
         return "ERROR: Missing OPENAI_API_KEY environment variable. Set it to use ChatGPT rephrasing."
 
@@ -201,8 +202,8 @@ def finalize_current_pending(points_text):
         st.session_state.pending_index = 0
     st.rerun()
 
-st.title("Erstellung des Reports")
-st.caption("Füge Paragraphen nacheinander hinzu. Dies unter Nutzung der vorher generierten Daten.")
+st.title("Berichtsgenerator")
+st.caption("Fügen Sie Abschnitte einzeln hinzu. Nutzen Sie die zuvor erzeugten Daten.")
 
 col_left, col_right = st.columns([6,4])
 
@@ -247,38 +248,38 @@ with col_left:
             def indent_label(sec):
                 return f"{'  ' * sec['depth']}{sec['code']} {sec['title']}"
             options = [indent_label(s) for s in remaining]
-            selected = st.selectbox("Wählen Sie ein Kapitel aus dem Template", options, index=0)
+            selected = st.selectbox("Vorlagenabschnitt auswählen", options, index=0)
             selected_section = next(s for s in remaining if indent_label(s) == selected)
             # Prepopulate only the raw template title to avoid duplicate code in final heading
             custom_title = st.text_input("Titel", value=selected_section['title'])
-            if st.button("Key Points", icon=":material/note_add:"):
+            if st.button("Stichpunkte hinzufügen", icon=":material/note_add:"):
                 # build editable selected with user custom title
                 selected_section = {"id": selected_section["id"], "order": selected_section.get("order"), "code": selected_section["code"], "title": custom_title, "depth": selected_section["depth"]}
                 begin_pending_chain(selected_section)
     elif st.session_state.stage == "paragraph":
         sec = st.session_state.current_section
         if sec is None:
-            st.warning("Es wurde kein Paragraph ausgewählt.")
+            st.warning("Kein Abschnitt gewählt. Zur Auswahl zurück.")
             reset_to_title_stage()
         else:
             heading_level = min(sec['depth'] + 2, 6)
             hashes = "#" * heading_level
             clean_title = sec['title'].lstrip()
             st.markdown(f"{hashes} {sec['code']} {clean_title}")
-            st.write("Geben Sie die wichtigsten Punkte des Kapitels ein (Markdown unterstützt). Für Stichpunkte, beginnen Sie die Zeile mit '- ' oder '* '.")
-            points = st.text_area("Key Points", height=200, placeholder="- First point\n- Second point\n**Bold** items, links, etc.")
+            st.write("Geben Sie Stichpunkte ein (Markdown unterstützt). Für Aufzählungen beginnen Sie Zeilen mit '- ' oder '* '.")
+            points = st.text_area("Stichpunkte", height=200, placeholder="- Erster Punkt\n- Zweiter Punkt\n**Fett** Hervorhebungen, Links, etc.")
             col_left, col_right = st.columns([1,1])
             with col_left:
                 save_clicked = st.button("Speichern", key=f"save_continue_{sec['id']}", icon=":material/save:")
                 back_clicked = st.button("Zurück", key="btn_back_section")
             with col_right:
-                rephrase_with_data = st.selectbox("Ausformulieren mit Input aus", ["-", "Kostenschätzung", "Heizungsschätzung", "HLK-Schätzung", "Raumdaten", "Kühlungsschätzung"], key=f"select_model_pending_{sec['id']}")
+                rephrase_with_data = st.selectbox("Ausformulieren mit", ["-", "Kostenschätzung", "Heizungsabschätzung", "HLK-Schätzung", "Raumdaten", "Kühllastschätzung"], key=f"select_model_pending_{sec['id']}")
                 rephrase_clicked = st.button("Ausformulieren", key=f"rephrase_pending_{sec['id']}", icon=":material/auto_fix_high:")
             if save_clicked:
                 if points.strip():
                     submit_paragraph(points)
                 else:
-                    st.warning("Bitte fügen sie erst den Inhalt hinzu.")
+                    st.warning("Bitte geben Sie Inhalte ein, bevor Sie hinzufügen.")
             if rephrase_clicked:
                 if points.strip():
                     rephrased = rephrase_with_ollama(f"{hashes} {sec['code']} {clean_title}\n\n{points}", rephrase_with_data)
@@ -286,10 +287,10 @@ with col_left:
                         st.error(rephrased)
                     else:
                         submit_paragraph(rephrased)
-                        st.success("Ausformulierung fertigestellt. Der Paragraph wurder hinzugefügt.")
+                        st.success("Ausformulierung abgeschlossen. Abschnitt hinzugefügt.")
                         st.rerun()
                 else:
-                    st.warning("Bitte fügen sie einen Inhalt hinzu.")
+                    st.warning("Bitte geben Sie Inhalte ein, um auszuformulieren.")
             if back_clicked:
                 reset_to_title_stage()
     elif st.session_state.stage == "pending_edit":
@@ -300,18 +301,18 @@ with col_left:
             heading_level = min(sec['depth'] + 2, 6)
             hashes = "#" * heading_level
             st.markdown(f"{hashes} {sec['code']} {sec['title']}")
-            st.caption(f"Editing {'ancestor' if idx < len(chain)-1 else 'selected'} section {idx+1}/{len(chain)}")
+            st.caption(f"Bearbeite {'übergeordneten' if idx < len(chain)-1 else 'gewählten'} Abschnitt {idx+1}/{len(chain)}")
             # Title edit
-            new_title = st.text_input("Title", value=sec['title'], key=f"pending_title_{sec['id']}")
+            new_title = st.text_input("Titel", value=sec['title'], key=f"pending_title_{sec['id']}")
             sec['title'] = new_title
-            points = st.text_area("Key Points (optional)", height=150, key=f"pending_points_{sec['id']}")
+            points = st.text_area("Stichpunkte (optional)", height=150, key=f"pending_points_{sec['id']}")
             col_a, col_b = st.columns([1,1])
             with col_a:
-                save_clicked = st.button("Save", key=f"save_continue_{sec['id']}", icon=":material/save:")
-                skip_clicked = st.button("Skip", key="btn_back_section", icon=":material/skip_next:")
+                save_clicked = st.button("Speichern", key=f"save_continue_{sec['id']}", icon=":material/save:")
+                skip_clicked = st.button("Überspringen", key="btn_back_section", icon=":material/skip_next:")
             with col_b:
-                rephrase_with_data = st.selectbox("Rephrase With", ["-", "Cost Estimation", "Heating Estimation", "HVAC Estimation", "Room Data", "Cooling Estimation"], key=f"select_model_pending_{sec['id']}")
-                rephrase_clicked = st.button("Rephrase", key=f"rephrase_pending_{sec['id']}", icon=":material/auto_fix_high:")
+                rephrase_with_data = st.selectbox("Ausformulieren mit", ["-", "Kostenschätzung", "Heizungsabschätzung", "HLK-Schätzung", "Raumdaten", "Kühllastschätzung"], key=f"select_model_pending_{sec['id']}")
+                rephrase_clicked = st.button("Ausformulieren", key=f"rephrase_pending_{sec['id']}", icon=":material/auto_fix_high:")
             if save_clicked:
                 finalize_current_pending(points)
             if rephrase_clicked:
@@ -321,16 +322,16 @@ with col_left:
                         st.error(rephrased)
                     else:
                         finalize_current_pending(rephrased)
-                        st.success("Rephrasing complete. Section saved.")
+                        st.success("Ausformulierung abgeschlossen. Abschnitt gespeichert.")
                 else:
-                    st.warning("Please enter some content to rephrase.")
+                    st.warning("Bitte geben Sie Inhalte ein, um auszuformulieren.")
             if skip_clicked:
                 finalize_current_pending("")
         else:
-            st.success("All pending sections processed.")
+            st.success("Alle ausstehenden Abschnitte verarbeitet.")
 
 with col_right:
-    st.subheader("Current Report Preview")
+    st.subheader("Aktuelle Berichtsvorschau")
     if st.session_state.report_entries:
         # Always template order: numeric order ascending
         ordered = sorted(st.session_state.report_entries, key=lambda x: x.get('order', 0))
@@ -346,7 +347,7 @@ with col_right:
             if e['points']:
                 st.markdown(e['points'])  # render markdown properly
     else:
-        st.info("No sections yet. Add one on the left.")
+        st.info("Noch keine Abschnitte. Fügen Sie links einen hinzu.")
 
 st.divider()
 def export_markdown():
@@ -395,7 +396,7 @@ docx_bytes = export_docx()
 st.markdown("<div style='margin-top:1rem'></div>", unsafe_allow_html=True)
 if docx_bytes is not None and st.session_state.report_entries:
     st.download_button(
-        label="📄 Generate & Download DOCX Report",
+        label="📄 DOCX-Bericht erstellen & herunterladen",
         data=docx_bytes.getvalue(),
         file_name="report.docx",
         mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -403,11 +404,11 @@ if docx_bytes is not None and st.session_state.report_entries:
         type="primary"
     )
 else:
-    st.button("📄 Generate & Download DOCX Report", disabled=True, use_container_width=True)
+    st.button("📄 DOCX-Bericht erstellen & herunterladen", disabled=True, use_container_width=True)
     if Document is None:
-        st.info("python-docx not installed; install and rerun to enable DOCX export.")
+        st.info("python-docx nicht installiert; installieren und neu starten, um DOCX-Export zu aktivieren.")
     elif not st.session_state.report_entries:
-        st.info("Add sections to enable DOCX export.")
+        st.info("Fügen Sie Abschnitte hinzu, um den DOCX-Export zu aktivieren.")
 
 # Progressbar
 with my_bar:

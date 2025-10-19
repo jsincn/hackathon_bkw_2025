@@ -64,7 +64,7 @@ def styling():
 def process_file(file):
     # Display uploaded files
     if file:
-        st.write("### Uploaded Files")
+        st.write("### Hochgeladene Dateien")
         file_icon = "📄"
         st.markdown(f"{file_icon} **{file.name}**")
 
@@ -87,35 +87,37 @@ def display_progressbar():
     number_of_all_steps = st.session_state['number_of_all_steps']
     match st.session_state['current_step']:
         case 0: st.progress(1, text="Start")
-        case 1: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Room Assignment")
-        case 2: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Value Estimation")
-        case 3: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Cost Estimation")
-        case 4: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Report")
+        case 1: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Raumzuordnung")
+        case 2: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Wertabschätzung")
+        case 3: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Kostenschätzung")
+        case 4: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Bericht")
 
 def display_message():
     chat_messages = [
         "",
-        ":material/emoji_people: Welcome to the Estimation Assistant!\n\n We will start the process by uploading the roomdata.",
-        ":material/folder: Please upload your room documents on the right.",
-        "🧮 I will estimate room values and calculate costs for you.",
-        "📊 When ready, click 'Generate Report' below.",
-        "📊 When ready, click 'Generate Report' below."
-    ]
+        ":material/emoji_people: Willkommen beim Schätz-Assistenten!\n\n Wir beginnen den Prozess mit dem Hochladen der Raumdaten.",
+        ":material/folder: Bitte laden Sie rechts Ihre Raumdokumente hoch.",
+        "🧮 Ich schätze die Raumwerte und berechne die Kosten für Sie.",
+        "📊 Wenn Sie bereit sind, klicken Sie unten auf 'Bericht exportieren'.",
+        "📊 Wenn Sie bereit sind, klicken Sie unten auf 'Bericht exportieren'."
+    ] * 5
     st.markdown(chat_messages[st.session_state['current_step']])
 
 def generateTemplateButton():
-    if st.button("Export Report", use_container_width=True):
-        st.success("Report generation started...")
+    if st.button("Bericht exportieren", use_container_width=True):
+        st.success("Berichtserstellung gestartet...")
+
 def generateNextButton():
     if (st.session_state['current_step'] < st.session_state['number_of_all_steps']):
-        if st.button("Next", use_container_width=True):
+        if st.button("Weiter", use_container_width=True):
             st.session_state['current_step'] += 1
             st.switch_page(f"pages/page_{st.session_state['current_step']}.py")
+
 def generateBackButton():
     if (st.session_state['current_step'] > 0):
-        if st.button("Back", use_container_width=True):
+        if st.button("Zurück", use_container_width=True):
             st.session_state['current_step'] -= 1
             st.switch_page(f"pages/page_{st.session_state['current_step']}.py")
 
-    
+
 
