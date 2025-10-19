@@ -84,13 +84,17 @@ def process_file(file):
     return False
 
 def display_progressbar():
-    number_of_all_steps = st.session_state['number_of_all_steps']
-    match st.session_state['current_step']:
+    number_of_all_steps = st.session_state.get('number_of_all_steps', 5)
+    current_step = st.session_state.get('current_step', 0)
+    
+    match current_step:
         case 0: st.progress(1, text="Start")
-        case 1: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Room Assignment")
-        case 2: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Value Estimation")
-        case 3: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Cost Estimation")
-        case 4: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Report")
+        case 1: st.progress((int(100/number_of_all_steps)*current_step), text="Room Assignment")
+        case 2: st.progress((int(100/number_of_all_steps)*current_step), text="Value Estimation")
+        case 3: st.progress((int(100/number_of_all_steps)*current_step), text="Cost Estimation")
+        case 4: st.progress((int(100/number_of_all_steps)*current_step), text="Report")
+        case 5: st.progress((int(100/number_of_all_steps)*current_step), text="HCA Review")
+        case _: st.progress(100, text="Complete")
 
 def display_message():
     chat_messages = [
@@ -98,9 +102,16 @@ def display_message():
         "📂 Please upload your room documents on the right.",
         "🧮 I will estimate room values and calculate costs for you.",
         "📊 When ready, click 'Generate Report' below.",
-        "📊 When ready, click 'Generate Report' below."
+        "📊 When ready, click 'Generate Report' below.",
+        "🔍 Review and edit the HCA calculation results below. You can modify heating, cooling, and ventilation values if needed."
     ]
-    st.markdown(chat_messages[st.session_state['current_step']])
+    
+    # Add safety check for current_step
+    current_step = st.session_state.get('current_step', 0)
+    if current_step >= len(chat_messages):
+        current_step = len(chat_messages) - 1
+    
+    st.markdown(chat_messages[current_step])
 
 def generateTemplateButton():
     st.subheader("Report Generation")
