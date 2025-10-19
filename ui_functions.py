@@ -86,11 +86,11 @@ def process_file(file):
 def display_progressbar():
     number_of_all_steps = st.session_state['number_of_all_steps']
     match st.session_state['current_step']:
-        case 1: st.progress(1, text="Start")
-        case 2: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Room Assignment")
-        case 3: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Value Estimation")
-        case 4: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Cost Estimation")
-        case 5: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Report")
+        case 0: st.progress(1, text="Start")
+        case 1: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Room Assignment")
+        case 2: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Value Estimation")
+        case 3: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Cost Estimation")
+        case 4: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Report")
 
 def display_message():
     chat_messages = [
@@ -99,10 +99,7 @@ def display_message():
         ":material/folder: Please upload your room documents on the right.",
         "🧮 I will estimate room values and calculate costs for you.",
         "📊 When ready, click 'Generate Report' below.",
-        "📊 When ready, click 'Generate Report' below.",
-        "📊 When ready, click 'Generate Report' below.",
-        "📊 When ready, click 'Generate Report' below.",
-        "🧮 We calculated the Heatingcost for you."
+        "📊 When ready, click 'Generate Report' below."
     ]
     st.markdown(chat_messages[st.session_state['current_step']])
 
