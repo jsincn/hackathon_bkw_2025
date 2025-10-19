@@ -7,7 +7,7 @@ from ui_functions import styling, process_file, display_progressbar, display_mes
 
 # --- PAGE CONFIG ---
 st.set_page_config(page_title="Plan Smart", layout="wide")
-
+st.session_state['current_step'] = 2
 styling()
 
 # --- PROGRESS BAR WITH STEPS ---
@@ -19,7 +19,6 @@ top_col1, top_col2 = st.columns([3, 7])
 
 # LEFT: CHAT / INSTRUCTIONS BOX
 with top_col1:
-    st.subheader("Instructions")
     display_message()
     
     st.markdown('</div>', unsafe_allow_html=True)
@@ -27,8 +26,8 @@ with top_col1:
 # RIGHT: FILE UPLOAD + ICON OVERVIEW
 with top_col2:
     
-    st.subheader("Upload Documents")
-    uploaded_roomtype = st.file_uploader("Upload roomtype", accept_multiple_files=False)
+    st.subheader("Raumtypen-Dokument hochladen")
+    uploaded_roomtype = st.file_uploader(" ", accept_multiple_files=False)
     uploaded = process_file(uploaded_roomtype)
     if uploaded:
         st.session_state['current_step'] += 1

@@ -64,7 +64,7 @@ def styling():
 def process_file(file):
     # Display uploaded files
     if file:
-        st.write("### Uploaded Files")
+        st.write("### Hochgeladene Dateien")
         file_icon = "📄"
         st.markdown(f"{file_icon} **{file.name}**")
 
@@ -87,38 +87,45 @@ def display_progressbar():
     number_of_all_steps = st.session_state['number_of_all_steps']
     match st.session_state['current_step']:
         case 1: st.progress(1, text="Start")
-        case 2: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Room Assignment")
-        case 3: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Value Estimation")
-        case 4: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Cost Estimation")
-        case 5: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Report")
+        case 2: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Hochladen von Daten")
+        case 3: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Datenübersicht")
+        case 4: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Raumzuordnung")
+        case 5: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Raumzuordnung")
+        case 6: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="HCA Calculation")
+        case 7: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Heizquellenzuordnung")
+        case 8: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Heizkostenberechnung")
+        case 9: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Bericht")
 
 def display_message():
     chat_messages = [
         "",
-        ":material/emoji_people: Welcome to the Estimation Assistant!\n\n We will start the process by uploading the roomdata.",
-        ":material/folder: Please upload your room documents on the right.",
-        "🧮 I will estimate room values and calculate costs for you.",
-        "📊 When ready, click 'Generate Report' below.",
-        "📊 When ready, click 'Generate Report' below.",
-        "📊 When ready, click 'Generate Report' below.",
-        "📊 When ready, click 'Generate Report' below.",
-        "🧮 We calculated the Heatingcost for you."
+        ":material/emoji_people: Willkommen beim Ihrem Assistent zum berechnen von Räumen!\n\n Wir beginnen den Prozess mit dem Hochladen der Raumdaten.",
+        ":material/folder: Bitte laden Sie rechts Ihre Raumdokumente hoch.",
+        ":material/table: Diese Daten haben Sie hochgeladen, wenn Sie mit diesen Daten fortfahren wollen, drücken Sie auf Weiter.",
+        "Laden",
+        ":material/table_edit: In der Tabelle befinden die Zurodnungen der Räume zu den Raumtypen.\n\n Überprüfen Sie die Werte gerne auf Richtigkeit und passen Sie ungenaue Werte an. Da Programm weißt farblich darauf hin, wenn Werte nicht klar bestimmt werden konnten. Das Programm wird die nächsten Berechnungen mit den angepassen Werten durchführen.",
+        ":material/table_edit: In der Tabelle befinden sich die Werte, die wir für Sie zur Kostenverteilung geschätzt haben.\n\n Überprüfen Sie die Werte gerne auf Richtigkeit und passen Sie sie in der Tabelle an. Das Programm wird die nächsten Berechnungen mit den angepassen Werten durchführen.",
+        ":material/thermometer: Für die konkrete Schätzung der Heikosten geben Sie bitte Ihre Haupheizquelle rechts an. \n\n Sie können außerdem gerne für jeden Raumtyp die passende Heizungskategorie in der Tabelle auswählen.",
+        ":material/euro: Im folgenden haben wir die berechneten kosten pro Heizart beschrieben. \n\n Im nächsten Schritt können Sie einen Report erstellen.",
+        ":material/analytics: Hier können Sie einen Report erstellen.",
     ]
     st.markdown(chat_messages[st.session_state['current_step']])
 
 def generateTemplateButton():
-    if st.button("Export Report", use_container_width=True):
-        st.success("Report generation started...")
+    if st.button("Bericht exportieren", use_container_width=True):
+        st.success("Berichtserstellung gestartet...")
+
 def generateNextButton():
     if (st.session_state['current_step'] < st.session_state['number_of_all_steps']):
-        if st.button("Next", use_container_width=True):
+        if st.button("Weiter", use_container_width=True):
             st.session_state['current_step'] += 1
             st.switch_page(f"pages/page_{st.session_state['current_step']}.py")
+
 def generateBackButton():
     if (st.session_state['current_step'] > 0):
-        if st.button("Back", use_container_width=True):
+        if st.button("Zurück", use_container_width=True):
             st.session_state['current_step'] -= 1
             st.switch_page(f"pages/page_{st.session_state['current_step']}.py")
 
-    
+
 
