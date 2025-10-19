@@ -6,7 +6,7 @@ import os
 from ui_functions import styling, display_progressbar, display_message
 
 styling()
-
+st.session_state['current_step'] = 3
 # --- PROGRESS BAR WITH STEPS ---
 my_bar = st.empty()
 

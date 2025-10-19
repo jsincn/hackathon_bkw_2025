@@ -9,6 +9,7 @@ from ui_functions import styling, process_file, display_progressbar,display_mess
 styling()
 
 my_bar = st.empty()
+st.session_state['current_step'] = 1
 
 # --- MAIN LAYOUT ---
 top_col1, top_col2 = st.columns([3, 7])
