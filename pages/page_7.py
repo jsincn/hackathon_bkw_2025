@@ -114,6 +114,14 @@ with bottom_col2:
     if st.button("💾 Save Changes", type="primary"):
         save_data(edited_df)
         st.success("Data saved successfully!")
+    if st.download_button(
+        label="📥 CSV herunterladen",
+        data=st.session_state['saved_data'].to_csv(index=False).encode('utf-8'),
+        file_name='matched_room_report.csv',
+        mime='text/csv',
+        use_container_width=True
+    ):
+        st.success("Report downloaded successfully!")
 
 
 

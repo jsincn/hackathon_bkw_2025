@@ -159,7 +159,7 @@ if 'roomlist' in st.session_state and 'roomtype' in st.session_state:
         
         # Display the results in an editable format - show only key columns
         st.markdown("**HCA-Berechnungsergebnisse – Passen Sie unten die Werte bei Bedarf an:**")
-        st.info("💡Sie können die Werte für Heizung (kW), Kühlung (kW) und Lüftungsvolumenstrom (m³/h) direkt in der Tabelle unten bearbeiten. Klicken Sie auf „Änderungen speichern“, um Ihre Anpassungen zu speichern.")
+        st.info("💡Sie können die Werte für Heizung (kW), Kühlung (kW) und Lüftungsvolumenstrom (m³/h) direkt in der Tabelle unten bearbeiten. Klicken Sie auf 'Änderungen speichern', um Ihre Anpassungen zu speichern.")
         
         # Select only the essential columns for display
         display_columns = [
@@ -194,8 +194,19 @@ if 'roomlist' in st.session_state and 'roomtype' in st.session_state:
             }
         )
         
-        # Add save button for edited values
+        # Add save and download buttons
         col1, col2, col3 = st.columns([1, 1, 1])
+        
+        with col1:
+            # Download CSV button
+            csv_data = edited_df.to_csv(index=False).encode('utf-8')
+            st.download_button(
+                label="📥 Download CSV",
+                data=csv_data,
+                file_name="hca_results.csv",
+                mime="text/csv",
+                use_container_width=True,
+            )
         
         with col2:
             if st.button("💾 Änderungen speichern", type="primary", use_container_width=True):
@@ -243,6 +254,16 @@ if 'roomlist' in st.session_state and 'roomtype' in st.session_state:
             key="sample_hca_editor",
             height=300
         )
+        
+        # Download button for sample data
+        csv_data = edited_df.to_csv(index=False).encode('utf-8')
+        st.download_button(
+            label="📥 Download Sample CSV",
+            data=csv_data,
+            file_name="hca_results_sample.csv",
+            mime="text/csv",
+        )
+        
         st.session_state['edited_hca_results'] = edited_df
         
 else:
