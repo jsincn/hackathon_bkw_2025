@@ -31,7 +31,7 @@ except ImportError:
 LLM_AVAILABLE = OPENAI_AVAILABLE
 
 # Import our configuration manager
-from config_manager import ConfigManager
+from matching.config_manager import ConfigManager
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -253,20 +253,29 @@ class ProductionRoomMatcher:
     
     def _contains_match(self, norm_desc: str) -> Tuple[Optional[str], str, float]:
         """Fast contains matching using indexes"""
-        candidates = set()
-        
-        # Find labels that contain this description or vice versa
+        candidates: List[Tuple[str, float]] = []
+
+        # Find labels that contain this description or vice versa and compute a granular score
         for label in self.normalized_mapping.keys():
-            if norm_desc in label or label in norm_desc:
-                candidates.add(label)
-        
+            if norm_desc in label:
+                # description is subset of label -> prefer tighter ratio (longer label may be more specific)
+                score = len(norm_desc) / max(len(label), 1)
+                candidates.append((label, score))
+            elif label in norm_desc:
+                # label is subset of description -> description may have extra qualifiers; treat as strong
+                score = len(label) / max(len(norm_desc), 1)
+                candidates.append((label, score))
+
         if not candidates:
             return None, "", 0.0
-        
-        # Return the shortest (most general) match to avoid overly specific matches
-        # This ensures "WC" matches "wcs" instead of "wcs beh"
-        best_match = min(candidates, key=len)
-        return self.normalized_mapping[best_match], best_match, 0.95
+
+        # Choose candidate with highest ratio (closest length match) to avoid overly generic matches
+        # If tie, prefer longer label (more specific) while keeping high ratio
+        candidates.sort(key=lambda x: (x[1], len(x[0])), reverse=True)
+        best_match, ratio = candidates[0]
+        # Confidence scaled within contains threshold band (cap at 0.98 to leave room above for exact)
+        confidence = min(0.9 + 0.08 * ratio, 0.98)
+        return self.normalized_mapping[best_match], best_match, confidence
     
     def _bucket_match(self, norm_desc: str, tokens: List[str]) -> Tuple[Optional[str], str, float]:
         """Bucket-based heuristic matching - returns the best match across all buckets"""

@@ -9,7 +9,7 @@ try:
 except ImportError:
     Document = None  # Will handle gracefully if not installed
 
-from ui_functions import display_progressbar
+from ui_functions import display_progressbar, generateBackButton
 
 try:
     from ui_functions import styling
@@ -66,22 +66,20 @@ def rephrase_with_ollama(markdown_text: str, rephrase_with_data: str = "") -> st
 
     # Build table snippet (safe / truncated)
     table_md = ""
-    if "roomlist" in st.session_state and st.session_state["roomlist"] is not None:
-        try:
-            df = st.session_state["roomlist"]
-            df_lim = df.iloc[:25, :10]
-            table_md = df_lim.to_markdown(index=False)
-            if len(df) > 25:
-                table_md += "\n... (truncated)"
-        except Exception:
-            table_md = ""
+    if rephrase_with_data == "Raumdaten":
+        table_md = st.session_state["roomlist"].to_markdown()
+    elif rephrase_with_data == "Kostenschätzung Heizung":
+        table_md = st.session_state['heating_cost'].to_markdown()
+    elif rephrase_with_data == "HCA-Schätzung":
+        table_md = st.session_state["edited_hca_results"].to_markdown()
+    else:
+        table_md = None
 
     context_note = f"Context focus: {rephrase_with_data}." if rephrase_with_data and rephrase_with_data != "-" else ""
 
     system_msg = (
         "You are a professional technical writer. Produce exactly one cohesive paragraph from the provided material. "
         "Keep original language (German stays German). Integrate provided bullet points and any tabular data naturally. "
-        "Include the heading at the top if the user content begins with a code/title pattern (e.g., 'A.2.4 KG 224 – Wärmeversorgung'). "
         "Do not output bullet symbols; do not invent facts."
     )
 
@@ -93,7 +91,7 @@ def rephrase_with_ollama(markdown_text: str, rephrase_with_data: str = "") -> st
         "- Fernwärme Übergabestation mit Auslegung 70-85/50 °C primär, 70/45 °C sekundär"
     )
     example_assistant_paragraph = (
-        "A.2.4 KG 224 – Wärmeversorgung Die Wärmeversorgung des Neubaus erfolgt grundlastseitig über die thermische Nutzung des am Standort anliegenden Grundwassers mittels einer Brunnenwasseranlage in Verbindung mit einer Wärmepumpenanlage. Zur Abdeckung der Spitzenlast wird ergänzend ein Anschluss an das Fernwärmenetz vorgesehen. Die Übergabestation wird als indirekter Anschluss mit Rücklauftemperaturbegrenzung auf 50 °C primär ausgeführt; dabei sind für die Bemessung der Wärmeübertrager Auslegungstemperaturen von gleitend 70–85/50 °C auf der Primärseite sowie 70/45 °C auf der Sekundärseite zu berücksichtigen."
+        "Die Wärmeversorgung des Neubaus erfolgt grundlastseitig über die thermische Nutzung des am Standort anliegenden Grundwassers mittels einer Brunnenwasseranlage in Verbindung mit einer Wärmepumpenanlage. Zur Abdeckung der Spitzenlast wird ergänzend ein Anschluss an das Fernwärmenetz vorgesehen. Die Übergabestation wird als indirekter Anschluss mit Rücklauftemperaturbegrenzung auf 50 °C primär ausgeführt; dabei sind für die Bemessung der Wärmeübertrager Auslegungstemperaturen von gleitend 70–85/50 °C auf der Primärseite sowie 70/45 °C auf der Sekundärseite zu berücksichtigen."
     )
 
     user_parts = [context_note, "Key points:", markdown_text.strip()]
@@ -273,7 +271,7 @@ with col_left:
                 save_clicked = st.button("Speichern", key=f"save_continue_{sec['id']}", icon=":material/save:")
                 back_clicked = st.button("Zurück", key="btn_back_section")
             with col_right:
-                rephrase_with_data = st.selectbox("Ausformulieren mit", ["-", "Kostenschätzung", "Heizungsabschätzung", "HLK-Schätzung", "Raumdaten", "Kühllastschätzung"], key=f"select_model_pending_{sec['id']}")
+                rephrase_with_data = st.selectbox("Ausformulieren mit", ["-", "Kostenschätzung Heizung", "Raumdaten", "HCA-Schätzung"], key=f"select_model_pending_{sec['id']}")
                 rephrase_clicked = st.button("Ausformulieren", key=f"rephrase_pending_{sec['id']}", icon=":material/auto_fix_high:")
             if save_clicked:
                 if points.strip():
@@ -311,7 +309,7 @@ with col_left:
                 save_clicked = st.button("Speichern", key=f"save_continue_{sec['id']}", icon=":material/save:")
                 skip_clicked = st.button("Überspringen", key="btn_back_section", icon=":material/skip_next:")
             with col_b:
-                rephrase_with_data = st.selectbox("Ausformulieren mit", ["-", "Kostenschätzung", "Heizungsabschätzung", "HLK-Schätzung", "Raumdaten", "Kühllastschätzung"], key=f"select_model_pending_{sec['id']}")
+                rephrase_with_data = st.selectbox("Ausformulieren mit", ["-", "Kostenschätzung Heizung", "Raumdaten", "HCA-Schätzung"], key=f"select_model_pending_{sec['id']}")
                 rephrase_clicked = st.button("Ausformulieren", key=f"rephrase_pending_{sec['id']}", icon=":material/auto_fix_high:")
             if save_clicked:
                 finalize_current_pending(points)
@@ -410,6 +408,8 @@ else:
     elif not st.session_state.report_entries:
         st.info("Fügen Sie Abschnitte hinzu, um den DOCX-Export zu aktivieren.")
 
+# Navigation
+    generateBackButton()
 # Progressbar
 with my_bar:
     display_progressbar()

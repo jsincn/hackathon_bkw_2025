@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 from io import BytesIO
 from matching.matching_helper import perform_matching
-from ui_functions import styling, display_progressbar
+from ui_functions import styling, display_progressbar, generateButtons
 
 styling()
 
@@ -62,11 +62,14 @@ else:
     matched_df['Matched Room Type Display'] = matched_df['Matched Room Type']
 
 # --- FILTER OPTIONS ---
-filter_option = st.selectbox(
-    "Filter by:",
-    ["All", "Matched Only", "Unmatched Only", "Needs Review", "High Confidence"],
-    key="filter_option"
-)
+col1, col2 = st.columns([3, 1])
+
+with col1:
+    filter_option = st.selectbox(
+        "Filter by:",
+        ["All", "Matched Only", "Unmatched Only", "Needs Review", "High Confidence"],
+        key="filter_option"
+    )
 
 # Apply filters
 filtered_df = matched_df.copy()
@@ -84,7 +87,7 @@ st.markdown(f"**{len(filtered_df)} von {len(matched_df)} Räumen werden Ihnen an
 
 # --- EDITABLE RESULTS TABLE ---
 # Get available room types for dropdown
-available_types = st.session_state['roomtype']['Number'].astype(str).tolist()
+available_types = filtered_df['Matched Room Type Display'].dropna().unique().tolist()
 type_descriptions = st.session_state['roomtype']['Description'].tolist()
 type_options = [f"{num} - {desc}" for num, desc in zip(available_types, type_descriptions)]
 
@@ -107,7 +110,7 @@ if len(filtered_df) > 0:
     # Select columns to display
     display_columns = ['Room Number', 'Room Description', 'Matched Room Type Display', 'Confidence', 'Status']
     display_columns = [col for col in display_columns if col in filtered_df.columns]
-
+    
     # Reset index for proper editing
     filtered_df_display = filtered_df[display_columns].reset_index(drop=True)
 
@@ -115,8 +118,8 @@ if len(filtered_df) > 0:
     edited_df = st.data_editor(
         filtered_df_display,
         column_config={
-            "Matched Room Type": st.column_config.SelectboxColumn(
-                "Matched Room Type",
+            "Matched Room Type Display": st.column_config.SelectboxColumn(
+                "Matched Room Type Display",
                 help="Click to change the room type",
                 width="medium",
                 options=available_types,
@@ -141,19 +144,56 @@ if len(filtered_df) > 0:
         key="data_editor"
     )
 
-    # Update session state with edited data
-    if st.button("💾 Änderungen speichern", type="primary"):
-        # Get the original indices from filtered_df
-        original_indices = filtered_df['Original Index'].values
+    # --- ACTION BUTTONS ---
+    col1, col2, col3 = st.columns([2, 2, 1])
+    
+    with col1:
+        # Update session state with edited data
+        if st.button("💾 Änderungen speichern", type="primary", use_container_width=True):
+            # Get the original indices from filtered_df
+            original_indices = filtered_df['Original Index'].values
+            
+            # Update the matched_results in session state
+            st.session_state['matched_results']['Matched Room Type Display'] = edited_df['Matched Room Type Display']
+            st.success("✅ Änderungen gespeichert!")
+            st.rerun()
+    
+    with col2:
+        # Function to convert dataframe to CSV
+        def convert_df_to_csv(df):
+            return df.to_csv(index=False).encode('utf-8')
+        
+        # Prepare export data (choose what to export)
+        export_option = st.radio(
+            "Export:",
+            ["Aktuelle Ansicht", "Alle Ergebnisse"],
+            horizontal=True,
+            label_visibility="collapsed"
+        )
+        
+        if export_option == "Aktuelle Ansicht":
+            export_df = edited_df.copy()
+            filename = f"matching_results_filtered_{filter_option.replace(' ', '_').lower()}.csv"
+        else:
+            # Export all results with display columns
+            all_display_columns = ['Room Number', 'Room Description', 'Matched Room Type Display', 'Confidence', 'Status']
+            all_display_columns = [col for col in all_display_columns if col in matched_df.columns]
+            export_df = matched_df[all_display_columns].copy()
+            filename = "matching_results_all.csv"
+        
+        csv_data = convert_df_to_csv(export_df)
+        
+        st.download_button(
+            label="📥 CSV herunterladen",
+            data=csv_data,
+            file_name=filename,
+            mime="text/csv",
+            use_container_width=True
+        )
+    
+    with col3:
+        st.write("")  # Spacer
 
-        # Update the matched_results in session state
-        for i, row in edited_df.iterrows():
-            if i < len(original_indices):
-                original_idx = original_indices[i]
-                st.session_state['matched_results'].loc[original_idx, 'Matched Room Type'] = row['Matched Room Type']
-
-        st.success("✅ Änderungen gespeichert!")
-        st.rerun()
 else:
     st.info("Es entsprechen keinen Räumen dem aktuellen Filter.")
 
