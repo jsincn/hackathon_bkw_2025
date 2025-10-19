@@ -70,55 +70,52 @@ def process_file(file):
 
         # Transform the files 
         # The program starts with roomlist
-        if (st.session_state['current_step'] == 1):
-            st.markdown(f"{file_icon} **{st.session_state['roomlist_file_name']}**")
+        if (st.session_state['current_step'] == 2):
+            if 'roomlist_file_name' in st.session_state:
+                st.markdown(f"{file_icon} **{st.session_state['roomlist_file_name']}**")
             st.session_state["roomtype"] = load_room_types(file)
-        
+            
         # Current Step 0
         else:
             st.session_state['roomlist'] = load_room_list(file)
             st.session_state['roomlist_file_name'] = file.name # store for later use
         
-        st.session_state['current_step'] = st.session_state['current_step'] +1
         return True
     return False
 
 def display_progressbar():
-    number_of_all_steps = st.session_state.get('number_of_all_steps', 5)
-    current_step = st.session_state.get('current_step', 0)
-    
-    match current_step:
+    number_of_all_steps = st.session_state['number_of_all_steps']
+    match st.session_state['current_step']:
         case 0: st.progress(1, text="Start")
-        case 1: st.progress((int(100/number_of_all_steps)*current_step), text="Room Assignment")
-        case 2: st.progress((int(100/number_of_all_steps)*current_step), text="Value Estimation")
-        case 3: st.progress((int(100/number_of_all_steps)*current_step), text="Cost Estimation")
-        case 4: st.progress((int(100/number_of_all_steps)*current_step), text="Report")
-        case 5: st.progress((int(100/number_of_all_steps)*current_step), text="HCA Review")
-        case _: st.progress(100, text="Complete")
+        case 1: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Room Assignment")
+        case 2: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Value Estimation")
+        case 3: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Cost Estimation")
+        case 4: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Report")
 
 def display_message():
     chat_messages = [
-        "👋 Welcome to the Estimation Assistant!\n We will start the process with uploading the data about the rooms of the project.",
-        "📂 Please upload your room documents on the right.",
+        "",
+        ":material/emoji_people: Welcome to the Estimation Assistant!\n\n We will start the process by uploading the roomdata.",
+        ":material/folder: Please upload your room documents on the right.",
         "🧮 I will estimate room values and calculate costs for you.",
         "📊 When ready, click 'Generate Report' below.",
-        "📊 When ready, click 'Generate Report' below.",
-        "🔍 Review and edit the HCA calculation results below. You can modify heating, cooling, and ventilation values if needed."
+        "📊 When ready, click 'Generate Report' below."
     ]
-    
-    # Add safety check for current_step
-    current_step = st.session_state.get('current_step', 0)
-    if current_step >= len(chat_messages):
-        current_step = len(chat_messages) - 1
-    
-    st.markdown(chat_messages[current_step])
+    st.markdown(chat_messages[st.session_state['current_step']])
 
 def generateTemplateButton():
-    st.subheader("Report Generation")
-    if st.button("📘 Generate Report", use_container_width=True):
+    if st.button("Export Report", use_container_width=True):
         st.success("Report generation started...")
-    st.markdown('</div>', unsafe_allow_html=True)
-    if st.button("Next", use_container_width=True):
-        st.success("Next")
+def generateNextButton():
+    if (st.session_state['current_step'] < st.session_state['number_of_all_steps']):
+        if st.button("Next", use_container_width=True):
+            st.session_state['current_step'] += 1
+            st.switch_page(f"pages/page_{st.session_state['current_step']}.py")
+def generateBackButton():
+    if (st.session_state['current_step'] > 0):
+        if st.button("Back", use_container_width=True):
+            st.session_state['current_step'] -= 1
+            st.switch_page(f"pages/page_{st.session_state['current_step']}.py")
+
     
 
