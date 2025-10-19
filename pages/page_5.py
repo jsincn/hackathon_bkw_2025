@@ -84,7 +84,8 @@ st.markdown(f"**{len(filtered_df)} von {len(matched_df)} Räumen werden Ihnen an
 
 # --- EDITABLE RESULTS TABLE ---
 # Get available room types for dropdown
-available_types = st.session_state['roomtype']['Number'].astype(str).tolist()
+#available_types = st.session_state['roomtype']['Number'].astype(str).tolist()
+available_types = filtered_df['Matched Room Type Display'].dropna().unique().tolist()
 type_descriptions = st.session_state['roomtype']['Description'].tolist()
 type_options = [f"{num} - {desc}" for num, desc in zip(available_types, type_descriptions)]
 
@@ -115,8 +116,8 @@ if len(filtered_df) > 0:
     edited_df = st.data_editor(
         filtered_df_display,
         column_config={
-            "Matched Room Type": st.column_config.SelectboxColumn(
-                "Matched Room Type",
+            "Matched Room Type Display": st.column_config.SelectboxColumn(
+                "Matched Room Type Display",
                 help="Click to change the room type",
                 width="medium",
                 options=available_types,
@@ -147,11 +148,9 @@ if len(filtered_df) > 0:
         original_indices = filtered_df['Original Index'].values
 
         # Update the matched_results in session state
-        for i, row in edited_df.iterrows():
-            if i < len(original_indices):
-                original_idx = original_indices[i]
-                st.session_state['matched_results'].loc[original_idx, 'Matched Room Type'] = row['Matched Room Type']
 
+        st.session_state['matched_results']['Matched Room Type Display'] = edited_df['Matched Room Type Display']
+                
         st.success("✅ Änderungen gespeichert!")
         st.rerun()
 else:
