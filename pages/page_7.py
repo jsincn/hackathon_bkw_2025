@@ -21,19 +21,14 @@ top_col1, top_col2, top_col3 = st.columns([2, 5, 3])
 # LEFT: CHAT / INSTRUCTIONS BOX
 # The messages can be implemented in ui_functions
 with top_col1:
-    st.subheader("Instructions")
     display_message()
     
     st.markdown('</div>', unsafe_allow_html=True)
 
-# RIGHT: FILE UPLOAD + ICON OVERVIEW
-
-with top_col2:
-    st.subheader("Heating types")
 
 with top_col3 : 
-    st.subheader("Heating source")
-    heat_src = st.selectbox("Select main heating source", options=["Wärmepumpe", "Fernwärmeübergabekompensator"])
+    st.subheader("Heizungsquelle")
+    heat_src = st.selectbox("Wählen Sie ihre Hauptheizquelle", options=["Wärmepumpe", "Fernwärmeübergabekompensator"])
 # --- LOWER SECTION: RESULTS + REPORT BUTTON ---
 bottom_col1, bottom_col2 = st.columns([8,2])
     # ...existing code...
@@ -58,7 +53,7 @@ with bottom_col1:
         })
         
     # Configure the data editor
-    st.subheader("Select categories for each item:")
+    st.subheader("Wählen sie die Heizungskategorie für jeden Raum:")
     edited_df = st.data_editor(
         df,
         column_config={
@@ -81,7 +76,7 @@ with bottom_col1:
     # Function to save data
     def save_data(current_df):
         st.session_state.saved_data = current_df.copy()
-        st.success("Data saved successfully!")
+        st.success("Daten erfolgreich gespeichert!")
 
     # Check if data has changed and save
     if not edited_df.equals(st.session_state.saved_data):
