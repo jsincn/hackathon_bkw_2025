@@ -117,8 +117,6 @@ def estimate_raumkuehlkosten(room_data: pd.DataFrame, type_to_device_dict : dict
         .apply(aggregate_group)
         .reset_index(name='Gesamtmenge')
     )
-    st.write(calc_over_cool_types)
-
     calc_over_cool_types['Einheitskosten'] = calc_over_cool_types["Raumkühlsystem"].map(cost)
     calc_over_cool_types['Gesamtkosten'] = calc_over_cool_types['Gesamtmenge'] * calc_over_cool_types['Einheitskosten']
     total_costs = calc_over_cool_types['Gesamtkosten'].sum()

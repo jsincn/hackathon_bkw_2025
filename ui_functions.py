@@ -93,8 +93,9 @@ def display_progressbar():
         case 5: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Raumzuordnung")
         case 6: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="HCA Calculation")
         case 7: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Heizquellenzuordnung")
-        case 8: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Heizkostenberechnung")
-        case 9: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Bericht")
+        case 8: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Kühlungszuordnung")
+        case 9: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Kostenberechnung")
+        case 10: st.progress((int(100/number_of_all_steps)*st.session_state['current_step']), text="Bericht")
 
 def display_message():
     chat_messages = [
@@ -105,8 +106,9 @@ def display_message():
         "Laden",
         ":material/table_edit: In der Tabelle befinden die Zurodnungen der Räume zu den Raumtypen.\n\n Überprüfen Sie die Werte gerne auf Richtigkeit und passen Sie ungenaue Werte an. Da Programm weißt farblich darauf hin, wenn Werte nicht klar bestimmt werden konnten. Das Programm wird die nächsten Berechnungen mit den angepassen Werten durchführen.",
         ":material/table_edit: In der Tabelle befinden sich die Werte, die wir für Sie zur Kostenverteilung geschätzt haben.\n\n Überprüfen Sie die Werte gerne auf Richtigkeit und passen Sie sie in der Tabelle an. Das Programm wird die nächsten Berechnungen mit den angepassen Werten durchführen.",
-        ":material/thermometer: Für die konkrete Schätzung der Heikosten geben Sie bitte Ihre Haupheizquelle rechts an. \n\n Sie können außerdem gerne für jeden Raumtyp die passende Heizungskategorie in der Tabelle auswählen.",
-        ":material/euro: Im folgenden haben wir die berechneten kosten pro Heizart beschrieben. \n\n Im nächsten Schritt können Sie einen Report erstellen.",
+        ":material/thermometer: Für die konkrete Schätzung der Heizkosten geben Sie bitte Ihre Haupheizquelle rechts an. \n\n Sie können außerdem gerne für jeden Raumtyp die passende Heizungskategorie in der Tabelle auswählen.",
+        ":material/thermometer: Sie können gerne für jeden Raumtyp die passende Kühlungskategorie in der Tabelle auswählen.",
+        ":material/euro: Im folgenden haben wir die berechneten Kosten pro Heizart beschrieben. \n\n Im nächsten Schritt können Sie einen Report erstellen.",
         ":material/analytics: Hier können Sie einen Report erstellen.",
     ]
     st.markdown(chat_messages[st.session_state['current_step']])
