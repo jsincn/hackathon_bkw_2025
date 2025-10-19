@@ -28,13 +28,13 @@ with top_col1:
 bottom_col1, bottom_col2, bottom_col3 = st.columns([2,6,2])
 
 # --- Example data ---
-helps = [
-    "Help Raumheizung",
-    "Help Masseinheit",
-    "Help Gesamtmenge",
-    "Help Einheitskosten",
-    "Help Gesamtkosten",
-]
+helps = {
+    "Heizkörper" : "Menge in Stück * Einheitskosten pro Stück",
+    "Fußbodenheizung": "Menge in m2 * Einheitskosten pro m2",
+    "Betonkernaktivierung": "Menge in m2 * Einheitskosten pro m2",
+    "Bodenkonvektor": "Menge in Meter * Einheitskosten pro Meter",
+    "Umluftheizgeräte": "Menge in Stück * Einheitskosten pro Stück"
+}
 
 heating_mapping = {i: device for i, device in enumerate(st.session_state.saved_data['Category'])}
 
@@ -58,7 +58,7 @@ with bottom_col2:
                 with col_2:
                     st.text(label)
                 with col_3:
-                    st.text(value, help=helps[i])
+                    st.text(value, help=helps[label])
 
 
         st.markdown('</div>', unsafe_allow_html=True)
