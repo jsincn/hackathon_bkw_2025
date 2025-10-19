@@ -3,8 +3,8 @@ from pathlib import Path
 from io import StringIO
 import pandas as pd
 import os
+from cost_estimation import estimate_raumheizkosten, estimate_waermeverteilungskosten, estimate_raumkuehlkosten
 from ui_functions import styling, process_file, display_progressbar,display_message, generateTemplateButton, generateButtons
-from cost_estimation import estimate_raumheizkosten
 
 # --- PAGE CONFIG ---
 st.set_page_config(page_title="Plan Smart", layout="wide")
@@ -31,12 +31,20 @@ helps = {
     "Fußbodenheizung": "Menge in m2 * Einheitskosten pro m2",
     "Betonkernaktivierung": "Menge in m2 * Einheitskosten pro m2",
     "Bodenkonvektor": "Menge in Meter * Einheitskosten pro Meter",
-    "Umluftheizgeräte": "Menge in Stück * Einheitskosten pro Stück"
+    "Umluftheizgeräte": "Menge in Stück * Einheitskosten pro Stück",
+    "Umluftkühler" : "Menge in Stück * Einheitskosten pro Stück",
+    "Kühldecke": "Menge in m2 * Einheitskosten pro m2",
+    "Klimaschrank": "Menge in m2 * Einheitskosten pro m2",
 }
 
 heating_mapping = {i: device for i, device in enumerate(st.session_state.saved_data['Category'])}
+cooling_mapping = {i: device for i, device in enumerate(st.session_state.cool_data['Category'])}
+
+
 df, total_cost = estimate_raumheizkosten(st.session_state['matched_results'], heating_mapping)
+df_cooling, total_cost_cooling = estimate_raumkuehlkosten(st.session_state['matched_results'], cooling_mapping)
 st.session_state['heating_cost'] = df
+st.session_state['cooling_cost'] = df_cooling
 
 with bottom_col2:
     heating, cooling, ventilation = st.tabs(["Heizungskosten", "Kühlkosten", "Lüftungskosten"])
@@ -74,6 +82,35 @@ with bottom_col2:
             st.text(total_cost)
 
 total_cost = df["Gesamtkosten"]
+
+    with cooling:
+        st.subheader("Kühlkosten")
+        # --- Display cost boxes with tooltips ---
+        for i, row in df_cooling.iterrows():
+            label = row["Raumkühlsystem"]
+            value = f"{row['Gesamtkosten']:.2f} €"
+            
+
+            with st.container(border=True):
+                col_1, col_2,col_3, col_4 = st.columns([1,2,1,1])
+                with col_2:
+                    st.text(label)
+                with col_3:
+                    st.text(value, help=helps[label])
+
+        st.markdown('</div>', unsafe_allow_html=True)
+
+        # --- Horizontal line ---
+        st.markdown("<hr>", unsafe_allow_html=True)
+
+        # --- Total cost summary ---
+        col_1, col_2,col_3, col_4 = st.columns([1,2,1,1])
+        total_cost = df_cooling["Gesamtkosten"].sum()
+        with col_2:
+            st.text("Gesamtkosten")
+        with col_3:
+            st.text(total_cost)
+        total_cost = df_cooling["Gesamtkosten"]
 
 button_left, button_right = st.columns([8,2])
 
