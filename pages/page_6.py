@@ -7,7 +7,7 @@ st.session_state['current_step'] = 6
 # Add the parent directory to the Python path to import ui_functions
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from ui_functions import styling, display_progressbar, display_message
+from ui_functions import styling, display_progressbar, display_message, generateButtons
 from hca_estimation import h_c_a_calculation
 
 
@@ -261,11 +261,7 @@ with top_col2:
 st.markdown("---")
 
 # --- NAVIGATION ---
-if st.button("Fortsetzen", type="primary", use_container_width=True):
-    st.session_state['current_step'] = st.session_state['current_step'] + 1
-    st.success("Moving to next step...")
-    # Navigate to page 7
-    st.switch_page("pages/page_7.py")
+generateButtons();
 
 # Progressbar
 with my_bar:

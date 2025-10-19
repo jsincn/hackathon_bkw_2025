@@ -3,7 +3,7 @@ from pathlib import Path
 from io import StringIO
 import pandas as pd
 import os
-from ui_functions import styling, process_file, display_progressbar,display_message, generateTemplateButton
+from ui_functions import styling, display_progressbar,display_message, generateTemplateButton, generateButtons
 from cost_estimation import measures
 # --- PAGE CONFIG ---
 st.set_page_config(page_title="Plan Smart", layout="wide")
@@ -118,11 +118,7 @@ with bottom_col2:
 
 
 # --- NAVIGATION ---
-if st.button("Next Step →", type="primary", use_container_width=True):
-    st.session_state['current_step'] = st.session_state['current_step'] + 1
-    st.success("Moving to next step...")
-    # Navigate to next page when ready
-    st.switch_page("pages/page_8.py")
+generateButtons()
 
 # Progressbar
 with my_bar:

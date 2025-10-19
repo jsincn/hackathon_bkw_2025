@@ -9,7 +9,7 @@ try:
 except ImportError:
     Document = None  # Will handle gracefully if not installed
 
-from ui_functions import display_progressbar
+from ui_functions import display_progressbar, generateBackButton
 
 try:
     from ui_functions import styling
@@ -410,6 +410,8 @@ else:
     elif not st.session_state.report_entries:
         st.info("Fügen Sie Abschnitte hinzu, um den DOCX-Export zu aktivieren.")
 
+# Navigation
+    generateBackButton()
 # Progressbar
 with my_bar:
     display_progressbar()

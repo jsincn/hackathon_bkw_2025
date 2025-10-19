@@ -115,15 +115,24 @@ def generateTemplateButton():
     if st.button("Bericht exportieren", use_container_width=True):
         st.success("Berichtserstellung gestartet...")
 
+def generateButtons():
+    but1, but2 = st.columns([1,1])
+    with but1:
+        generateBackButton();
+    with but2:
+        generateNextButton();
+
 def generateNextButton():
     if (st.session_state['current_step'] < st.session_state['number_of_all_steps']):
-        if st.button("Weiter", use_container_width=True):
+        if st.button("Fortsetzen", type="primary", use_container_width=True):
+            st.success("Nächster Schritt...")
             st.session_state['current_step'] += 1
             st.switch_page(f"pages/page_{st.session_state['current_step']}.py")
 
 def generateBackButton():
     if (st.session_state['current_step'] > 0):
-        if st.button("Zurück", use_container_width=True):
+        if st.button("Zurück", type="secondary", use_container_width=True):
+            st.success("Schritt zurück...")
             st.session_state['current_step'] -= 1
             st.switch_page(f"pages/page_{st.session_state['current_step']}.py")
 

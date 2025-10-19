@@ -3,7 +3,7 @@ from pathlib import Path
 from io import StringIO
 import pandas as pd
 import os
-from ui_functions import styling, process_file, display_progressbar,display_message, generateTemplateButton
+from ui_functions import styling, process_file, display_progressbar,display_message, generateTemplateButton, generateButtons
 from cost_estimation import estimate_raumheizkosten
 # --- PAGE CONFIG ---
 st.set_page_config(page_title="Plan Smart", layout="wide")
@@ -81,6 +81,8 @@ with button_right:
     st.markdown("\n\n   ")
     st.markdown("\n\n   ")  
     generateTemplateButton()
+# Navigation
+generateButtons()
 
 # Progressbar
 with my_bar:
