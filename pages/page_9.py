@@ -19,7 +19,7 @@ except ImportError:
 
 st.set_page_config(page_title="Berichtsgenerator", layout="wide")
 styling()
-
+st.session_state['current_step'] = 9
 my_bar = st.empty()
 
 

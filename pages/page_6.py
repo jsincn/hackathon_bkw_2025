@@ -3,6 +3,7 @@ import pandas as pd
 import sys
 import os
 
+st.session_state['current_step'] = 6
 # Add the parent directory to the Python path to import ui_functions
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 

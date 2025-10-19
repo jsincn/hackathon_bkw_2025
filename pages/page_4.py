@@ -7,6 +7,7 @@ styling()
 
 # --- PROGRESS BAR ---
 my_bar = st.empty()
+st.session_state['current_step'] = 4
 
 # Center content
 col1, col2, col3 = st.columns([1, 2, 1])
@@ -62,7 +63,7 @@ with col2:
         status_text.empty()
         st.error(f"❌ Fehler bei der Zuordnung: {str(e)}")
         st.markdown("---")
-        if st.button("← Bitte gehen Sie zurück und versuchen es erneut"):
+        if st.button("← Bitte gehen Sie zurück und versuchen es erneut."):
             st.switch_page("pages/page_2.py")
 
 # --- PROGRESS BAR ---
