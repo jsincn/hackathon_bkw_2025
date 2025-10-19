@@ -126,11 +126,7 @@ with bottom_col2:
 
 
 # --- NAVIGATION ---
-if st.button("Next Step →", type="primary", use_container_width=True):
-    st.session_state['current_step'] = st.session_state['current_step'] + 1
-    st.success("Moving to next step...")
-    # Navigate to next page when ready
-    st.switch_page("pages/page_7_c.py")
+generateButtons();
 
 # Progressbar
 with my_bar:
