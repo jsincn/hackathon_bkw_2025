@@ -262,4 +262,5 @@ The system reduces manual effort by ~80% while maintaining high accuracy and pro
 
 ---
 
+
 *This project was developed as part of the BKW Hackathon challenge, demonstrating the power of AI in automating complex building planning processes.*
